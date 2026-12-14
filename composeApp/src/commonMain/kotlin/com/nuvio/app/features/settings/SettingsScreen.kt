@@ -727,8 +727,8 @@ private fun MobileSettingsScreen(
                 )
                 SettingsPage.ContentDiscovery -> contentDiscoveryContent(
                     isTablet = false,
-                    onAddonsClick = openAddons,
-                    onPluginsClick = openPlugins,
+                    onAddonsClick = { onPageChange(SettingsPage.Addons) },
+                    onPluginsClick = { onPageChange(SettingsPage.Plugins) },
                     pluginsEnabled = AppFeaturePolicy.pluginsEnabled,
                 )
                 SettingsPage.Addons -> addonsSettingsContent()
