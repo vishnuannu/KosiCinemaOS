@@ -141,14 +141,14 @@ jobs:
           # Release builds are split per ABI (updater picks the asset whose name contains the device ABI).
           for f in androidApp/build/outputs/apk/full/"$BUILD_TYPE"/*.apk; do
             base=$(basename "$f" .apk)
-            cp "$f" "dist/CinemaOS-${VERSION_NAME}-${base#androidApp-full-}.apk"
+            cp "$f" "dist/KosiCinemaOS-${VERSION_NAME}-${base#androidApp-full-}.apk"
           done
           ls -l dist
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cinemaos-mobile-${{ inputs.build_type }}
+          name: kosicinemaos-${{ inputs.build_type }}
           path: dist/*.apk
           if-no-files-found: error
 
@@ -156,7 +156,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.name }}${{ inputs.build_type == 'debug' && '-debug' || '' }}
-          name: CinemaOS ${{ steps.version.outputs.name }}${{ inputs.build_type == 'debug' && ' (debug)' || '' }}
+          name: KosiCinemaOS ${{ steps.version.outputs.name }}${{ inputs.build_type == 'debug' && ' (debug)' || '' }}
           prerelease: ${{ inputs.build_type == 'debug' }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
