@@ -73,7 +73,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.cinemaos.app"
+        applicationId = "com.kosicinemaos.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = releaseAppVersionCode
