@@ -727,6 +727,9 @@ private fun MobileSettingsScreen(
                 )
                 SettingsPage.ContentDiscovery -> contentDiscoveryContent(
                     isTablet = false,
+                    onAddonsClick = openAddons,
+                    onPluginsClick = openPlugins,
+                    pluginsEnabled = AppFeaturePolicy.pluginsEnabled,
                 )
                 SettingsPage.Addons -> addonsSettingsContent()
                 SettingsPage.MediaServers -> mediaServersSettingsContent(
