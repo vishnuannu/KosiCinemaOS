@@ -189,7 +189,7 @@ internal object AutoPlayRanking {
                     if (preferred != null && it.stream.addonName.equals(preferred, ignoreCase = true)) 1 else 0
                 }
                 .thenByDescending { providerRank(it.stream.addonName) }
-                .thenByDescending { playableHeight(it.stream) }
+                .thenBy { playableHeight(it.stream) }
                 .thenByDescending { if (isWebDlOrHls(it.stream)) 1 else 0 }
                 // A stream that fits the display natively beats a downscaled bigger one.
                 .thenByDescending { if (declaredHeight(it.stream) <= caps.maxDisplayHeight) 1 else 0 }
