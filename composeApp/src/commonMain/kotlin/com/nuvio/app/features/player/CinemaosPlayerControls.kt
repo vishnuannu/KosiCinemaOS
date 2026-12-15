@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Forward10
@@ -104,6 +105,8 @@ internal fun CinemaosPlayerControls(
     onScrubFinished: (Long) -> Unit,
     onSubtitleClick: () -> Unit,
     onAudioClick: () -> Unit,
+    audioLanguage: String? = null,
+    subtitleLanguage: String? = null,
     onSourcesClick: (() -> Unit)?,
     onQualityClick: (() -> Unit)? = null,
     qualityLabel: String? = null,
@@ -513,14 +516,16 @@ internal fun CinemaosPlayerControls(
                                         tint = foreground,
                                     )
                                 }
-                                PlayerAction(
+                                TrackLanguageAction(
                                     description = stringResource(Res.string.compose_player_audio),
+                                    language = audioLanguage,
                                     onClick = { onInteraction(); onAudioClick() },
-                                    painter = appIconPainter(AppIconResource.PlayerAudioFilled),
+                                    icon = Icons.Rounded.MusicNote,
                                     tint = foreground,
                                 )
-                                PlayerAction(
+                                TrackLanguageAction(
                                     description = stringResource(Res.string.compose_player_subtitles),
+                                    language = subtitleLanguage,
                                     onClick = { onInteraction(); onSubtitleClick() },
                                     painter = appIconPainter(AppIconResource.PlayerSubtitles),
                                     tint = foreground,
@@ -576,4 +581,74 @@ private fun CinemaosCenterButton(
             Icon(icon, description, tint = tint, modifier = Modifier.size(iconSize))
         }
     }
+}
+
+
+@Composable
+private fun TrackLanguageAction(
+    description: String,
+    language: String?,
+    onClick: () -> Unit,
+    tint: Color,
+    icon: ImageVector? = null,
+    painter: Painter? = null,
+) {
+    val flag = trackLanguageFlag(language)
+    Box(contentAlignment = Alignment.Center) {
+        PlayerAction(
+            description = description,
+            onClick = onClick,
+            icon = icon,
+            painter = painter,
+            tint = tint,
+        )
+        if (flag != null) {
+            Text(
+                text = flag,
+                fontSize = 10.sp,
+                lineHeight = 10.sp,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 3.dp, bottom = 2.dp),
+            )
+        }
+    }
+}
+
+private fun trackLanguageFlag(language: String?): String? {
+    val code = language
+        ?.trim()
+        ?.lowercase()
+        ?.replace('_', '-')
+        ?.substringBefore('-')
+        ?: return null
+    val country = when (code) {
+        "hi", "hin", "mar", "mr", "ta", "tam", "te", "tel", "bn", "ben", "gu", "guj", "pa", "pan", "ur" -> "🇮🇳"
+        "en", "eng" -> "🇬🇧"
+        "es", "spa" -> "🇪🇸"
+        "fr", "fra", "fre" -> "🇫🇷"
+        "de", "deu", "ger" -> "🇩🇪"
+        "it", "ita" -> "🇮🇹"
+        "pt", "por" -> "🇵🇹"
+        "ja", "jpn" -> "🇯🇵"
+        "ko", "kor" -> "🇰🇷"
+        "zh", "zho", "chi" -> "🇨🇳"
+        "ru", "rus" -> "🇷🇺"
+        "ar", "ara" -> "🇸🇦"
+        "tr", "tur" -> "🇹🇷"
+        "nl", "nld", "dut" -> "🇳🇱"
+        "pl", "pol" -> "🇵🇱"
+        "th", "tha" -> "🇹🇭"
+        "id", "ind" -> "🇮🇩"
+        "vi", "vie" -> "🇻🇳"
+        "uk", "ukr" -> "🇺🇦"
+        "sv", "swe" -> "🇸🇪"
+        "da", "dan" -> "🇩🇰"
+        "fi", "fin" -> "🇫🇮"
+        "no", "nor" -> "🇳🇴"
+        "el", "ell", "gre" -> "🇬🇷"
+        "he", "heb" -> "🇮🇱"
+        else -> return null
+    }
+    return country
 }
