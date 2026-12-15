@@ -435,15 +435,6 @@ internal fun CinemaosPlayerControls(
                                         tint = foreground,
                                     )
                                 }
-                                if (!compact && !isLive) {
-                                    Text(
-                                        text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, false),
-                                        style = bottomTextStyle,
-                                        color = foreground.copy(alpha = 0.9f),
-                                        maxLines = 1,
-                                        modifier = Modifier.padding(start = 8.dp),
-                                    )
-                                }
                             }
                             if (onEpisodesClick != null && !isLive) {
                                 CinemaosEpisodesPill(
