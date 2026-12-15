@@ -359,22 +359,6 @@ internal fun CinemaosPlayerControls(
                             ),
                         )
                     } else {
-                        // Keep the elapsed runtime above the timeline, aligned to the right.
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = PlayerTimelineContentInset, bottom = 2.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, false)
-                                    .substringBefore(" / "),
-                                style = bottomTextStyle,
-                                color = foreground.copy(alpha = 0.9f),
-                                maxLines = 1,
-                            )
-                        }
                         PlayerChapterTitle(chapters = chapters, positionMs = displayedPositionMs)
                         PlayerTimeline(
                             snapshot = playbackSnapshot,
@@ -430,6 +414,15 @@ internal fun CinemaosPlayerControls(
                                         icon = Icons.Rounded.SkipNext,
                                         iconSize = 32.dp,
                                         tint = foreground,
+                                    )
+                                }
+                                if (!compact && !isLive) {
+                                    Text(
+                                        text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, false),
+                                        style = bottomTextStyle,
+                                        color = foreground.copy(alpha = 0.9f),
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(start = 8.dp),
                                     )
                                 }
                             }
