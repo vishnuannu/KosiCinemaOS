@@ -359,6 +359,21 @@ internal fun CinemaosPlayerControls(
                             ),
                         )
                     } else {
+                        // Elapsed runtime sits above the timeline, right-aligned.
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = PlayerTimelineContentInset, bottom = 2.dp),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = formatElapsedPlaybackTime(displayedPositionMs),
+                                style = bottomTextStyle,
+                                color = foreground.copy(alpha = 0.9f),
+                                maxLines = 1,
+                            )
+                        }
                         PlayerChapterTitle(chapters = chapters, positionMs = displayedPositionMs)
                         PlayerTimeline(
                             snapshot = playbackSnapshot,
@@ -479,6 +494,18 @@ internal fun CinemaosPlayerControls(
             }
         }
 
+    }
+}
+
+private fun formatElapsedPlaybackTime(positionMs: Long): String {
+    val totalSeconds = positionMs.coerceAtLeast(0L) / 1_000L
+    val hours = totalSeconds / 3_600L
+    val minutes = (totalSeconds % 3_600L) / 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%d:%02d".format(minutes, seconds)
     }
 }
 
