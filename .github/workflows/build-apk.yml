@@ -137,7 +137,7 @@ jobs:
 
       - name: Collect APKs
         env:
-          BUILD_TYPE: ${{ inputs.build_type }}
+          BUILD_TYPE: ${{ inputs.build_type || 'release' }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
           mkdir -p dist
@@ -151,7 +151,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kosicinemaos-${{ inputs.build_type }}
+          name: kosicinemaos-${{ inputs.build_type || 'release' }}
           path: dist/*.apk
           if-no-files-found: error
 
