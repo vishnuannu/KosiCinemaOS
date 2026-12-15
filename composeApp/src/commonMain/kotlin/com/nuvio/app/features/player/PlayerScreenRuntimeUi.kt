@@ -435,6 +435,15 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             isLocked = playerControlsLocked,
             useLegacyLayout = playerSettingsUiState.useLegacyPlayerLayout,
             showRemainingTime = showRemainingTime,
+            audioLanguage = (serverAudioTracks.ifEmpty { audioTracks })
+                .firstOrNull { it.index == (serverAudioTracks.firstOrNull { track -> track.isSelected }?.index ?: selectedAudioIndex) }
+                ?.let { it.language ?: it.label },
+            subtitleLanguage = when {
+                useCustomSubtitles -> selectedAddonSubtitle?.language
+                else -> (serverSubtitleTracks.ifEmpty { subtitleTracks })
+                    .firstOrNull { it.index == (serverSubtitleTracks.firstOrNull { track -> track.isSelected }?.index ?: selectedSubtitleIndex) }
+                    ?.let { it.language ?: it.label }
+            },
             onRuntimeClick = { showRemainingTime = !showRemainingTime },
             releaseInfo = metaUiState.meta?.takeIf { it.id == parentMetaId }?.releaseInfo,
             badges = playerBadges,
