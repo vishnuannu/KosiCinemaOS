@@ -1,5 +1,6 @@
 package com.nuvio.app.features.plugins
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -34,7 +35,7 @@ internal object VegaManifestAdapter {
 
 @Serializable
 private data class VegaManifestEntry(
-    val display_name: String = "",
+    @SerialName("display_name") val displayName: String = "",
     val value: String = "",
     val version: String = "",
     val icon: String = "",
