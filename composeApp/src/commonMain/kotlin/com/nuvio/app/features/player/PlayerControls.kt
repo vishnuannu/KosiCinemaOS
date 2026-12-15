@@ -189,6 +189,7 @@ internal fun PlayerControlsShell(
         return
     }
     // CinemaOS: Cinemaos-V3 arrangement composed from the standard player components.
+    // Keep selected audio/subtitle language metadata in sync with the visible track controls.
     CinemaosPlayerControls(
         title = title,
         seasonNumber = seasonNumber,
