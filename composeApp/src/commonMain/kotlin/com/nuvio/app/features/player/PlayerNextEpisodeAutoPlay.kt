@@ -278,10 +278,10 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                         }
                     }
                 } else if (allStreams.isNotEmpty()) {
-                    val preferredProviderGroup = currentProviderAddonId
-                        ?.takeIf { it.isNotBlank() }
+                    val preferredProviderId = currentProviderAddonId?.takeIf { it.isNotBlank() }
+                    val preferredProviderGroup = preferredProviderId
                         ?.let { providerId -> state.groups.firstOrNull { it.addonId == providerId } }
-                    val preferredProviderStillSearching = currentProviderAddonId != null &&
+                    val preferredProviderStillSearching = preferredProviderId != null &&
                         (preferredProviderGroup == null || preferredProviderGroup.isLoading)
                     val preferredProviderMatch = preferredProviderGroup
                         ?.streams
