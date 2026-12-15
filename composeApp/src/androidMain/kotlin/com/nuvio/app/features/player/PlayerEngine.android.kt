@@ -3615,7 +3615,7 @@ private class CueNormalizingTextOutput(
         if (!translationEnabled) return
         latestCues.mapNotNull { it.text?.toString()?.trim()?.takeIf(String::isNotEmpty) }
             .distinct()
-            .filter { it !in translatedTextCache && translationsInFlight.add(it) }
+            .filter { !translatedTextCache.containsKey(it) && translationsInFlight.add(it) }
             .forEach { text ->
                 translationScope.launch {
                     val result = runCatching { HindiSubtitleTranslator.translate(text) }.getOrNull()
