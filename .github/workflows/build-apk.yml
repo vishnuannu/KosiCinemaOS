@@ -1,6 +1,9 @@
 name: Build APK
 
 on:
+  push:
+    branches:
+      - cinemaos
   workflow_dispatch:
     inputs:
       build_type:
@@ -119,7 +122,7 @@ jobs:
 
       - name: Build APK
         env:
-          BUILD_TYPE: ${{ inputs.build_type }}
+          BUILD_TYPE: ${{ inputs.build_type || 'release' }}
         run: |
           if [ "$BUILD_TYPE" = "debug" ]; then task=assembleFullDebug; else task=assembleFullRelease; fi
           ./gradlew ":androidApp:$task" \
@@ -155,9 +158,9 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.name }}${{ inputs.build_type == 'debug' && '-debug' || '' }}
-          name: KosiCinemaOS ${{ steps.version.outputs.name }}${{ inputs.build_type == 'debug' && ' (debug)' || '' }}
-          prerelease: ${{ inputs.build_type == 'debug' }}
+          tag_name: v${{ steps.version.outputs.name }}${{ (inputs.build_type || 'release') == 'debug' && '-debug' || '' }}
+          name: KosiCinemaOS ${{ steps.version.outputs.name }}${{ (inputs.build_type || 'release') == 'debug' && ' (debug)' || '' }}
+          prerelease: ${{ (inputs.build_type || 'release') == 'debug' }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: dist/*.apk
