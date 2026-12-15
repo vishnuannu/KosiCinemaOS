@@ -3597,7 +3597,8 @@ private class CueNormalizingTextOutput(
         val rendered = if (translationEnabled) {
             latestCues.map { cue ->
                 val original = cue.text?.toString()
-                val translated = original?.let(translatedTextCache::get)
+                val cacheKey = original?.trim()
+                val translated = cacheKey?.takeIf(String::isNotEmpty)?.let(translatedTextCache::get)
                 if (translated.isNullOrBlank() || original.isNullOrBlank()) cue
                 else cue.buildUpon().setText(translated).build()
             }
