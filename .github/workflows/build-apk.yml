@@ -101,24 +101,36 @@ jobs:
 
       - name: Test playback profiles and source badges
         run: |
-          ./gradlew :composeApp:testAndroidHostTest \
-            --tests '*StreamingBufferProfileTest' \
-            --tests '*AdaptiveStreamDownloadsTest' \
-            --tests '*LoadingIndicatorTest' \
-            --tests '*SettingsNavigationTest' \
-            --tests '*ThemeSettingsStorageTest' \
-            --tests '*AndroidDownloadTransferTest' \
-            --tests '*PlayerSourceFallbackTest' \
-            --tests '*TraktAuthRepositoryTest' \
-            --tests '*StreamInfoParserTest' \
-            --tests '*EpisodeRatingsAlignmentTest' \
-            --tests '*TmdbMetadataServiceTest' \
-            -Pnuvio.android.distribution=full \
-            -Pnuvio.ios.distribution=appstore \
-            -Dorg.gradle.jvmargs="-Xmx9g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1536m" \
-            -Pkotlin.daemon.jvmargs=-Xmx3g \
-            --max-workers=2 \
-            --stacktrace
+          # Robolectric artifacts are occasionally rate-limited by Maven Central (HTTP 429).
+          # Retry the same test selection so transient repository throttling does not block APK builds.
+          for attempt in 1 2 3; do
+            echo "Test attempt $attempt of 3"
+            if ./gradlew :composeApp:testAndroidHostTest \
+              --tests '*StreamingBufferProfileTest' \
+              --tests '*AdaptiveStreamDownloadsTest' \
+              --tests '*LoadingIndicatorTest' \
+              --tests '*SettingsNavigationTest' \
+              --tests '*ThemeSettingsStorageTest' \
+              --tests '*AndroidDownloadTransferTest' \
+              --tests '*PlayerSourceFallbackTest' \
+              --tests '*TraktAuthRepositoryTest' \
+              --tests '*StreamInfoParserTest' \
+              --tests '*EpisodeRatingsAlignmentTest' \
+              --tests '*TmdbMetadataServiceTest' \
+              -Pnuvio.android.distribution=full \
+              -Pnuvio.ios.distribution=appstore \
+              -Dorg.gradle.jvmargs="-Xmx9g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1536m" \
+              -Pkotlin.daemon.jvmargs=-Xmx3g \
+              --max-workers=2 \
+              --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "Tests failed after 3 attempts; stopping before APK build."
+          exit 1
 
       - name: Build APK
         env:
