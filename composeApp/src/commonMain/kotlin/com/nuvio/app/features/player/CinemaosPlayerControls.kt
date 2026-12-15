@@ -38,8 +38,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
+import com.nuvio.app.core.format.formatLocalTime
+import com.nuvio.app.features.downloads.DownloadsClock
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,6 +126,13 @@ internal fun CinemaosPlayerControls(
     val foreground = tokens.colors.playerControlsForeground
     var volumeLevel by remember { mutableStateOf<PlayerAudioLevel?>(gestureController?.currentVolume()) }
     var lastVolume by remember { mutableStateOf(0.5f) }
+    var wallClockEpochMs by remember { mutableStateOf(DownloadsClock.nowEpochMs()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            wallClockEpochMs = DownloadsClock.nowEpochMs()
+            delay(1_000L)
+        }
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val containerWidth = maxWidth
@@ -263,6 +274,44 @@ internal fun CinemaosPlayerControls(
                     )
                 }
             }
+            if (showPlaybackControls && !isLive && playbackSnapshot.durationMs > 0L) {
+                val remainingMs = (playbackSnapshot.durationMs - displayedPositionMs).coerceAtLeast(0L)
+                val endEpochMs = wallClockEpochMs + remainingMs
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
+                        .padding(
+                            end = sideInset,
+                            top = containerHeight * 0.22f,
+                        ),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = formatLocalTime(wallClockEpochMs),
+                        style = typeScale.titleLg.copy(
+                            fontSize = if (compact) 24.sp else 30.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = foreground,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "Ends at ${formatLocalTime(endEpochMs)}",
+                        style = typeScale.bodyMd.copy(fontSize = if (compact) 13.sp else 16.sp),
+                        color = foreground.copy(alpha = 0.85f),
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "-${formatElapsedPlaybackTime(remainingMs)}",
+                        style = typeScale.bodyMd.copy(fontSize = if (compact) 12.sp else 14.sp),
+                        color = foreground.copy(alpha = 0.7f),
+                        maxLines = 1,
+                    )
+                }
+            }
+
             ParentalGuideOverlay(
                 warnings = parentalWarnings,
                 isVisible = showParentalGuide,
