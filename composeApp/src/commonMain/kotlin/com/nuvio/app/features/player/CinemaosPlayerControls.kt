@@ -363,7 +363,11 @@ internal fun CinemaosPlayerControls(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = PlayerTimelineContentInset, bottom = 2.dp),
+                                .padding(
+                                    start = PlayerTimelineContentInset,
+                                    end = PlayerTimelineContentInset,
+                                    bottom = 2.dp,
+                                ),
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
