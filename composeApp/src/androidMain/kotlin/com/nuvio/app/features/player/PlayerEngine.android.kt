@@ -95,6 +95,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -3566,14 +3571,61 @@ private class CueNormalizingTextOutput(
     private val presentCues: (List<Cue>) -> List<Cue>,
     private val videoBoundsFractionProvider: () -> RectF?,
 ) : TextOutput {
+    private val translationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val translatedTextCache = ConcurrentHashMap<String, String>()
+    private val translationsInFlight = ConcurrentHashMap.newKeySet<String>()
+    private var latestCues: List<Cue> = emptyList()
+    private var latestPresentationTimeUs: Long = 0L
+    private var latestCallbackWasLegacy = false
+
     override fun onCues(cueGroup: CueGroup) {
-        val processed = cueGroup.cues.mapNotNull(::processCue)
-        delegate.onCues(CueGroup(presentCues(processed), cueGroup.presentationTimeUs))
+        latestCues = cueGroup.cues.mapNotNull(::processCue)
+        latestPresentationTimeUs = cueGroup.presentationTimeUs
+        latestCallbackWasLegacy = false
+        renderLatestCues()
     }
 
     @Deprecated("Uses the deprecated Media3 callback for text outputs.")
     override fun onCues(cues: List<Cue>) {
-        delegate.onCues(presentCues(cues.mapNotNull(::processCue)))
+        latestCues = cues.mapNotNull(::processCue)
+        latestCallbackWasLegacy = true
+        renderLatestCues()
+    }
+
+    private fun renderLatestCues() {
+        val translationEnabled = HindiSubtitleTranslationSettings.enabled
+        val rendered = if (translationEnabled) {
+            latestCues.map { cue ->
+                val original = cue.text?.toString()
+                val translated = original?.let(translatedTextCache::get)
+                if (translated.isNullOrBlank() || original.isNullOrBlank()) cue
+                else cue.buildUpon().setText(translated).build()
+            }
+        } else {
+            latestCues
+        }
+
+        val presented = presentCues(rendered)
+        if (latestCallbackWasLegacy) {
+            delegate.onCues(presented)
+        } else {
+            delegate.onCues(CueGroup(presented, latestPresentationTimeUs))
+        }
+
+        if (!translationEnabled) return
+        latestCues.mapNotNull { it.text?.toString()?.trim()?.takeIf(String::isNotEmpty) }
+            .distinct()
+            .filter { it !in translatedTextCache && translationsInFlight.add(it) }
+            .forEach { text ->
+                translationScope.launch {
+                    val result = runCatching { HindiSubtitleTranslator.translate(text) }.getOrNull()
+                    translationsInFlight.remove(text)
+                    if (result != null) {
+                        translatedTextCache[text] = result
+                        if (HindiSubtitleTranslationSettings.enabled) renderLatestCues()
+                    }
+                }
+            }
     }
 
     private fun processCue(cue: Cue): Cue? {
