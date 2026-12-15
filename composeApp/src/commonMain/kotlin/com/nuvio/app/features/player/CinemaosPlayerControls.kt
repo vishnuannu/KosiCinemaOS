@@ -641,7 +641,7 @@ private fun trackLanguageFlag(language: String?): String? {
         raw.contains("indonesian") -> "id"
         raw.contains("vietnamese") -> "vi"
         raw.contains("ukrainian") -> "uk"
-        else -> raw.substringBefore(Regex("[^a-z]"))
+        else -> raw.takeWhile { it in 'a'..'z' }
     }
 
     return when (code) {
