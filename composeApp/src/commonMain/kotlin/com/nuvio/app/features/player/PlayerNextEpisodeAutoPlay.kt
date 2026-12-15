@@ -85,6 +85,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
     contentType: String?,
     settings: PlayerSettingsUiState,
     currentStreamBingeGroup: String?,
+    currentProviderAddonId: String? = null,
     onDownloadedEpisodeSelected: (DownloadItem, MetaVideo) -> Unit,
     /** The source auto-play picked, the episode, and the sources tried before the source. */
     onEpisodeStreamSelected: (StreamItem, MetaVideo, PlayerSourceFallbackTried) -> Unit,
@@ -213,9 +214,16 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
             settleAutoSelect()
         }
 
-        fun trySelectStream(streams: List<StreamItem>): StreamItem? =
-            StreamAutoPlaySelector.selectAutoPlayStream(
-                streams = streams,
+        fun trySelectStream(streams: List<StreamItem>): StreamItem? {
+            // Continue with the provider that played the current episode whenever it has
+            // the next episode. Only search other providers when that provider has no result.
+            val sameProviderStreams = currentProviderAddonId
+                ?.takeIf { it.isNotBlank() }
+                ?.let { providerId -> streams.filter { it.addonId == providerId } }
+                .orEmpty()
+            val candidates = sameProviderStreams.ifEmpty { streams }
+            return StreamAutoPlaySelector.selectAutoPlayStream(
+                streams = candidates,
                 mode = effectiveMode,
                 regexPattern = effectiveRegex,
                 source = effectiveSource,
@@ -229,6 +237,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                 activeResolverProviderId = debridSettings.activeResolverProviderId,
                 isSeries = true,
             )
+        }
 
         fun tryBingeGroupOnly(streams: List<StreamItem>): StreamItem? {
             if (preferredBingeGroup == null || !settings.streamAutoPlayPreferBingeGroup) return null
@@ -269,16 +278,29 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                         }
                     }
                 } else if (allStreams.isNotEmpty()) {
-                    val earlyMatch = tryBingeGroupOnly(allStreams)
-                    if (earlyMatch != null) {
-                        selectStream(earlyMatch)
-                    } else if (effectiveMode == StreamAutoPlayMode.FIRST_STREAM && preferredBingeGroup == null) {
+                    val preferredProviderGroup = currentProviderAddonId
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { providerId -> state.groups.firstOrNull { it.addonId == providerId } }
+                    val preferredProviderStillSearching = currentProviderAddonId != null &&
+                        (preferredProviderGroup == null || preferredProviderGroup.isLoading)
+                    val preferredProviderMatch = preferredProviderGroup
+                        ?.streams
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let(::trySelectStream)
+                    if (preferredProviderMatch != null) {
+                        selectStream(preferredProviderMatch)
+                    } else if (!preferredProviderStillSearching) {
+                        val earlyMatch = tryBingeGroupOnly(allStreams)
+                        if (earlyMatch != null) {
+                            selectStream(earlyMatch)
+                        } else if (effectiveMode == StreamAutoPlayMode.FIRST_STREAM && preferredBingeGroup == null) {
                         // Start as soon as the first playable source in the preferred language arrives
                         // instead of waiting for every scraper to finish.
                         val candidate = trySelectStream(allStreams)
                         if (candidate != null && AutoPlayRanking.isEarlyAcceptable(candidate)) {
                             selectStream(candidate)
                         }
+                    }
                     }
                 }
 
