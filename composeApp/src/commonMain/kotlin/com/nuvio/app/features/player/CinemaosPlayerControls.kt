@@ -335,63 +335,7 @@ internal fun CinemaosPlayerControls(
             }
 
             if (showPlaybackControls) {
-                // Center: seek back, a larger play and pause, seek forward.
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    val seekIconSize = metrics.playIconSize
-                    val playIconSizeLarge = metrics.playIconSize + 20.dp
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(bottom = metrics.centerLift),
-                        horizontalArrangement = Arrangement.spacedBy(metrics.centerGap),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // Live streams cannot seek: only play and pause stay in the center.
-                        if (!isLive) {
-                            CinemaosCenterButton(
-                                description = stringResource(Res.string.compose_player_seek_back_10),
-                                onClick = { onInteraction(); onSeekBack() },
-                                buttonSize = seekIconSize + 20.dp,
-                                icon = Icons.Rounded.Replay10,
-                                iconSize = seekIconSize,
-                                tint = foreground,
-                            )
-                        }
-                        if (awaitingFirstFrame || playbackSnapshot.isLoading) {
-                            Column(
-                                modifier = Modifier.size(playIconSizeLarge + 20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Spacer(modifier = Modifier.size(playIconSizeLarge))
-                            }
-                        } else {
-                            CinemaosCenterButton(
-                                description = stringResource(
-                                    if (playbackSnapshot.isPlaying) Res.string.compose_action_pause else Res.string.detail_btn_play,
-                                ),
-                                onClick = { onInteraction(); onTogglePlayback() },
-                                buttonSize = playIconSizeLarge + 20.dp,
-                                painter = appIconPainter(
-                                    if (playbackSnapshot.isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
-                                ),
-                                iconSize = playIconSizeLarge,
-                                tint = foreground,
-                            )
-                        }
-                        if (!isLive) {
-                            CinemaosCenterButton(
-                                description = stringResource(Res.string.compose_player_seek_forward_10),
-                                onClick = { onInteraction(); onSeekForward() },
-                                buttonSize = seekIconSize + 20.dp,
-                                icon = Icons.Rounded.Forward10,
-                                iconSize = seekIconSize,
-                                tint = foreground,
-                            )
-                        }
-                    }
-                }
-
+                // Bottom: timeline and compact controls.
                 // Bottom: timeline, then volume and next on the left, episodes in the center,
                 // sources, audio, subtitles, fit and settings on the right.
                 Column(
@@ -488,19 +432,40 @@ internal fun CinemaosPlayerControls(
                                         description = stringResource(Res.string.player_next_episode),
                                         onClick = { onInteraction(); onNextEpisodeClick() },
                                         icon = Icons.Rounded.SkipNext,
-                                        iconSize = 32.dp,
+                                        iconSize = 28.dp,
                                         tint = foreground,
                                     )
                                 }
+                                if (onEpisodesClick != null && !isLive) {
+                                    CinemaosEpisodesPill(
+                                        label = stringResource(Res.string.compose_player_episodes),
+                                        onClick = { onInteraction(); onEpisodesClick() },
+                                        tint = foreground,
+                                        showLabel = false,
+                                        labelStyle = bottomTextStyle,
+                                    )
+                                }
                             }
-                            if (onEpisodesClick != null && !isLive) {
-                                CinemaosEpisodesPill(
-                                    label = stringResource(Res.string.compose_player_episodes),
-                                    onClick = { onInteraction(); onEpisodesClick() },
-                                    tint = foreground,
-                                    showLabel = !compact,
-                                    labelStyle = bottomTextStyle,
-                                )
+                            Box(
+                                modifier = Modifier.weight(1f),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (awaitingFirstFrame || playbackSnapshot.isLoading) {
+                                    Spacer(modifier = Modifier.size(36.dp))
+                                } else {
+                                    CinemaosCenterButton(
+                                        description = stringResource(
+                                            if (playbackSnapshot.isPlaying) Res.string.compose_action_pause else Res.string.detail_btn_play,
+                                        ),
+                                        onClick = { onInteraction(); onTogglePlayback() },
+                                        buttonSize = 44.dp,
+                                        iconSize = 25.dp,
+                                        painter = appIconPainter(
+                                            if (playbackSnapshot.isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
+                                        ),
+                                        tint = foreground,
+                                    )
+                                }
                             }
                             Row(
                                 modifier = Modifier.weight(1f),
