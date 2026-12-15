@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Forward10
@@ -520,7 +519,7 @@ internal fun CinemaosPlayerControls(
                                     description = stringResource(Res.string.compose_player_audio),
                                     language = audioLanguage,
                                     onClick = { onInteraction(); onAudioClick() },
-                                    icon = Icons.Rounded.MusicNote,
+                                    painter = appIconPainter(AppIconResource.PlayerAudioFilled),
                                     tint = foreground,
                                 )
                                 TrackLanguageAction(
@@ -590,15 +589,13 @@ private fun TrackLanguageAction(
     language: String?,
     onClick: () -> Unit,
     tint: Color,
-    icon: ImageVector? = null,
-    painter: Painter? = null,
+    painter: Painter,
 ) {
     val flag = trackLanguageFlag(language)
     Box(contentAlignment = Alignment.Center) {
         PlayerAction(
             description = description,
             onClick = onClick,
-            icon = icon,
             painter = painter,
             tint = tint,
         )
@@ -608,8 +605,8 @@ private fun TrackLanguageAction(
                 fontSize = 10.sp,
                 lineHeight = 10.sp,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 3.dp, bottom = 2.dp),
+                    .align(Alignment.TopEnd)
+                    .padding(end = 1.dp, top = 1.dp),
             )
         }
     }
