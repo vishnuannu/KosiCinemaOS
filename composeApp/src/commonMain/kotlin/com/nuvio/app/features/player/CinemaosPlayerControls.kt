@@ -602,8 +602,8 @@ private fun TrackLanguageAction(
         if (flag != null) {
             Text(
                 text = flag,
-                fontSize = 10.sp,
-                lineHeight = 10.sp,
+                fontSize = 13.sp,
+                lineHeight = 13.sp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(end = 1.dp, top = 1.dp),
@@ -613,31 +613,39 @@ private fun TrackLanguageAction(
 }
 
 private fun trackLanguageFlag(language: String?): String? {
-    val raw = language?.trim()?.lowercase()?.replace('_', '-') ?: return null
-    val code = when (raw) {
-        "hindi", "indian" -> "hi"
-        "english", "english us", "english uk" -> "en"
-        "spanish" -> "es"
-        "french" -> "fr"
-        "german" -> "de"
-        "italian" -> "it"
-        "portuguese" -> "pt"
-        "japanese" -> "ja"
-        "korean" -> "ko"
-        "chinese", "mandarin" -> "zh"
-        "russian" -> "ru"
-        "arabic" -> "ar"
-        "turkish" -> "tr"
-        "dutch" -> "nl"
-        "polish" -> "pl"
-        "thai" -> "th"
-        "indonesian" -> "id"
-        "vietnamese" -> "vi"
-        "ukrainian" -> "uk"
-        else -> raw.substringBefore('-')
+    val raw = language
+        ?.trim()
+        ?.lowercase()
+        ?.replace('_', '-')
+        ?: return null
+
+    // Track labels may contain codec/channel text and a language name,
+    // e.g. "Stereo (AAC) · Spanish", rather than a bare language code.
+    val code = when {
+        raw.contains("hindi") || raw.contains("indian") -> "hi"
+        raw.contains("spanish") -> "es"
+        raw.contains("english") -> "en"
+        raw.contains("french") -> "fr"
+        raw.contains("german") -> "de"
+        raw.contains("italian") -> "it"
+        raw.contains("portuguese") -> "pt"
+        raw.contains("japanese") -> "ja"
+        raw.contains("korean") -> "ko"
+        raw.contains("chinese") || raw.contains("mandarin") -> "zh"
+        raw.contains("russian") -> "ru"
+        raw.contains("arabic") -> "ar"
+        raw.contains("turkish") -> "tr"
+        raw.contains("dutch") -> "nl"
+        raw.contains("polish") -> "pl"
+        raw.contains("thai") -> "th"
+        raw.contains("indonesian") -> "id"
+        raw.contains("vietnamese") -> "vi"
+        raw.contains("ukrainian") -> "uk"
+        else -> raw.substringBefore(Regex("[^a-z]"))
     }
-    val country = when (code) {
-        "hi", "hin", "mar", "mr", "ta", "tam", "te", "tel", "bn", "ben", "gu", "guj", "pa", "pan", "ur" -> "🇮🇳"
+
+    return when (code) {
+        "hi", "hin", "mr", "mar", "ta", "tam", "te", "tel", "bn", "ben", "gu", "guj", "pa", "pan", "ur" -> "🇮🇳"
         "en", "eng" -> "🇬🇧"
         "es", "spa" -> "🇪🇸"
         "fr", "fra", "fre" -> "🇫🇷"
@@ -662,7 +670,6 @@ private fun trackLanguageFlag(language: String?): String? {
         "no", "nor" -> "🇳🇴"
         "el", "ell", "gre" -> "🇬🇷"
         "he", "heb" -> "🇮🇱"
-        else -> return null
+        else -> null
     }
-    return country
 }
