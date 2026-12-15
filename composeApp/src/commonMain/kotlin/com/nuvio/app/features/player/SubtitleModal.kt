@@ -205,6 +205,21 @@ fun SubtitleModal(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
+                        text = "Translate subtitles to Hindi",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Switch(
+                        checked = HindiSubtitleTranslationSettings.enabled,
+                        onCheckedChange = { HindiSubtitleTranslationSettings.enabled = it },
+                    )
+                }
+                Row(
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
                         text = stringResource(Res.string.compose_player_always_show_subtitles),
                         color = Color.White,
                         style = MaterialTheme.typography.bodyLarge,
