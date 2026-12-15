@@ -359,7 +359,7 @@ internal fun CinemaosPlayerControls(
                             ),
                         )
                     } else {
-                        // Elapsed runtime sits above the timeline, right-aligned.
+                        // Elapsed and total runtime sit on opposite sides above the timeline.
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -368,11 +368,17 @@ internal fun CinemaosPlayerControls(
                                     end = PlayerTimelineContentInset,
                                     bottom = 2.dp,
                                 ),
-                            horizontalArrangement = Arrangement.End,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 text = formatElapsedPlaybackTime(displayedPositionMs),
+                                style = bottomTextStyle,
+                                color = foreground.copy(alpha = 0.9f),
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = formatElapsedPlaybackTime(playbackSnapshot.durationMs),
                                 style = bottomTextStyle,
                                 color = foreground.copy(alpha = 0.9f),
                                 maxLines = 1,
