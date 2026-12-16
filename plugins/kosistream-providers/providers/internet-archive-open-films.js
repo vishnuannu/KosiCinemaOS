@@ -15,27 +15,22 @@ const ALLOWED_LICENSES = [
 ];
 
 function cleanText(value) {
-  return String(value || "").replace(/[\\u0000-\\u001f]/g, " ").trim();
+  return String(value || "").replace(/[\u0000-\u001f]/g, " ").trim();
 }
 
 function safeTitle(value) {
-  return cleanText(value).replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
+  return cleanText(value).replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function normalizeTitle(value) {
-  return safeTitle(value).toLowerCase().replace(/\\s+/g, " ").trim();
+  return safeTitle(value).toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 function isExactTitleMatch(archiveTitle, requestedTitle, requestedYear) {
   const actual = normalizeTitle(archiveTitle);
   const expected = normalizeTitle(requestedTitle);
   if (!actual || !expected) return false;
-
-  // Accept only the exact title, optionally followed by the requested year.
-  if (actual !== expected && actual !== expected + " " + String(requestedYear)) {
-    return false;
-  }
-  return true;
+  return actual === expected || actual === expected + " " + String(requestedYear);
 }
 
 async function getMovieDetails(tmdbId) {
@@ -48,7 +43,7 @@ async function getMovieDetails(tmdbId) {
   const title = safeTitle(data && (data.title || data.original_title));
   const releaseDate = cleanText(data && data.release_date);
   const year = releaseDate.length >= 4 ? releaseDate.slice(0, 4) : "";
-  if (!title || !/^\\d{4}$/.test(year)) return null;
+  if (!title || !/^\d{4}$/.test(year)) return null;
   return { title: title, year: year };
 }
 
@@ -82,7 +77,7 @@ async function getPlayableFiles(item, requestedTitle, requestedYear) {
   if (!response.ok) return [];
   const record = await response.json();
   const metadata = record && record.metadata ? record.metadata : {};
-  const itemLicense = cleanText(metadata.licenseurl).replace(/\\/$/, "") + "/";
+  const itemLicense = cleanText(metadata.licenseurl).replace(/\/$/, "") + "/";
   if (ALLOWED_LICENSES.indexOf(itemLicense) < 0) return [];
 
   const metadataYear = cleanText(metadata.year || item.year).slice(0, 4);
@@ -94,7 +89,7 @@ async function getPlayableFiles(item, requestedTitle, requestedYear) {
   return files.filter(function (file) {
     const name = cleanText(file && file.name);
     const format = cleanText(file && file.format).toLowerCase();
-    return /\\.mp4$/i.test(name) &&
+    return /\.mp4$/i.test(name) &&
       (format.indexOf("mpeg4") >= 0 || format.indexOf("h.264") >= 0 || format.indexOf("mp4") >= 0) &&
       file.source !== "metadata";
   }).slice(0, 3).map(function (file) {
