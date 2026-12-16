@@ -1,6 +1,7 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -470,6 +471,18 @@ internal fun CinemaosPlayerControls(
                                 horizontalArrangement = Arrangement.End,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                if (onQualityClick != null) {
+                                    Text(
+                                        text = qualityLabel ?: "HD",
+                                        color = foreground,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                            .clickable { onInteraction(); onQualityClick() }
+                                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                                        maxLines = 1,
+                                    )
+                                }
                                 if (onSourcesClick != null) {
                                     PlayerAction(
                                         description = stringResource(Res.string.compose_player_sources),
