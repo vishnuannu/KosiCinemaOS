@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -241,6 +243,9 @@ private fun CoroutineScope.launchStreamSearchTasks(
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
     val log = Logger.withTag("StreamSearch")
+    // Keep provider traffic bounded so large addon/plugin collections do not flood the device or remote hosts.
+    // Results still stream to the UI immediately as each provider completes.
+    val requestSlots = Semaphore(6)
     targets.streamAddons.forEach { addon ->
         launch {
             val url = buildAddonResourceUrl(
@@ -251,7 +256,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
             )
             log.d { "Fetching streams from: $url" }
             val group = runCatchingUnlessCancelled {
-                val payload = fetchAddonResponseText(url = url, forceRefresh = forceRefresh)
+                val payload = requestSlots.withPermit { fetchAddonResponseText(url = url, forceRefresh = forceRefresh) }
                 StreamParser.parse(
                     payload = payload,
                     addonName = addon.addonName,
@@ -276,7 +281,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
     }
 
     targets.serverSources.forEach { source ->
-        launch { onCompletion(StreamLoadCompletion.Addon(source.load())) }
+        launch { requestSlots.withPermit { onCompletion(StreamLoadCompletion.Addon(source.load())) } }
     }
 
     if (targets.nativeProviders.isNotEmpty()) {
@@ -305,13 +310,15 @@ private fun CoroutineScope.launchStreamSearchTasks(
                 }
                 val results = runCatchingUnlessCancelled {
                     withTimeoutOrNull(target.provider.budgetMs) {
-                        NativeCinemaSources.fetch(
-                            providerId = target.provider.id,
-                            tmdbId = tmdbId,
-                            mediaType = targets.type,
-                            season = targets.season,
-                            episode = targets.episode,
-                        )
+                        requestSlots.withPermit {
+                            NativeCinemaSources.fetch(
+                                providerId = target.provider.id,
+                                tmdbId = tmdbId,
+                                mediaType = targets.type,
+                                season = targets.season,
+                                episode = targets.episode,
+                            )
+                        }
                     }
                 }.getOrElse { error ->
                     log.w(error) { "Native source failed: ${target.addonName}" }
@@ -351,17 +358,19 @@ private fun CoroutineScope.launchStreamSearchTasks(
     targets.pluginProviderGroups.forEach { providerGroup ->
         providerGroup.scrapers.forEach { scraper ->
             launch {
-                val completion = PluginRepository.executeScraper(
-                    scraper = scraper,
-                    tmdbId = pluginContentId(
-                        videoId = targets.videoId,
+                val completion = requestSlots.withPermit {
+                    PluginRepository.executeScraper(
+                        scraper = scraper,
+                        tmdbId = pluginContentId(
+                            videoId = targets.videoId,
+                            season = targets.season,
+                            episode = targets.episode,
+                        ),
+                        mediaType = targets.type,
                         season = targets.season,
                         episode = targets.episode,
-                    ),
-                    mediaType = targets.type,
-                    season = targets.season,
-                    episode = targets.episode,
-                ).fold(
+                    )
+                }.fold(
                     onSuccess = { results ->
                         StreamLoadCompletion.PluginScraper(
                             addonId = providerGroup.addonId,
