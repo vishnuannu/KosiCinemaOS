@@ -1,14 +1,11 @@
 /*
  * KosiStream — Internet Archive Open Films
- * Original integration code for KosiCinemaOS.
+ * Original KosiCinemaOS integration.
  *
- * Searches only Internet Archive movie items whose indexed and item-level
- * licence URL is Public Domain Mark 1.0, CC BY 4.0, or CC BY-SA 4.0.
- * This is a conservative metadata filter, not a legal guarantee: verify
- * each item's rights statement before redistribution or commercial use.
- *
- * This provider does not scrape third-party streaming sites, defeat DRM,
- * bypass authentication, or resolve paywalled/copyright-infringing streams.
+ * Uses the public Internet Archive search and metadata APIs. It returns MP4
+ * files only when both indexed and item-level metadata declare an allowed
+ * Public Domain / Creative Commons licence. Metadata is a screening signal,
+ * not a legal guarantee; review each item's rights statement before reuse.
  */
 
 const ALLOWED_LICENSES = [
@@ -18,11 +15,11 @@ const ALLOWED_LICENSES = [
 ];
 
 function cleanText(value) {
-  return String(value || "").replace(/[\\u0000-\\u001f]/g, " ").trim();
+  return String(value || "").replace(/[\u0000-\u001f]/g, " ").trim();
 }
 
-function escapeSolr(value) {
-  return String(value || "").replace(/([+\\-!(){}\\[\\]^"~*?:\\\\/]|&&|\\|\\|)/g, "\\\\$1");
+function safeTitle(value) {
+  return cleanText(value).replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 async function getMovieTitle(tmdbId) {
@@ -32,11 +29,11 @@ async function getMovieTitle(tmdbId) {
   const response = await fetch(endpoint);
   if (!response.ok) return null;
   const data = await response.json();
-  return cleanText(data && (data.title || data.original_title));
+  return safeTitle(data && (data.title || data.original_title));
 }
 
 async function searchArchive(title) {
-  const titleQuery = 'title:"' + escapeSolr(title) + '"';
+  const titleQuery = 'title:"' + title + '"';
   const licenseQuery = ALLOWED_LICENSES.map(function (license) {
     return 'licenseurl:"' + license + '"';
   }).join(" OR ");
@@ -60,14 +57,14 @@ async function getPlayableFiles(item) {
   if (!response.ok) return [];
   const record = await response.json();
   const metadata = record && record.metadata ? record.metadata : {};
-  const itemLicense = cleanText(metadata.licenseurl).replace(/\\/$/, "") + "/";
+  const itemLicense = cleanText(metadata.licenseurl).replace(/\/$/, "") + "/";
   if (ALLOWED_LICENSES.indexOf(itemLicense) < 0) return [];
 
   const files = Array.isArray(record.files) ? record.files : [];
   return files.filter(function (file) {
     const name = cleanText(file && file.name);
     const format = cleanText(file && file.format).toLowerCase();
-    return /\\.mp4$/i.test(name) &&
+    return /\.mp4$/i.test(name) &&
       (format.indexOf("mpeg4") >= 0 || format.indexOf("h.264") >= 0 || format.indexOf("mp4") >= 0) &&
       file.source !== "metadata";
   }).slice(0, 3).map(function (file) {
