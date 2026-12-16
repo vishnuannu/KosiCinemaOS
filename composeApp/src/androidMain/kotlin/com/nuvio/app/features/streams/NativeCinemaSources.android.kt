@@ -4,7 +4,6 @@ import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.streams.cinema.CinemaHttp
 import com.nuvio.app.features.streams.cinema.CinemaScrapeRequest
 import com.nuvio.app.features.streams.cinema.CinemaScraper
-import com.nuvio.app.features.streams.cinema.AnimeSaltScraper
 import com.nuvio.app.features.streams.cinema.DesiFlixScraper
 import com.nuvio.app.features.streams.cinema.FourKHdHubScraper
 import com.nuvio.app.features.streams.cinema.HdHub4uScraper
@@ -30,7 +29,6 @@ actual object NativeCinemaSources {
             HdHub4uScraper(http), Movies4uScraper(http), MoviesDriveScraper(http),
             NetMovieScraper(http),
             DesiFlixScraper(http),
-            AnimeSaltScraper(http),
             TorrentioScraper(http),
         )
     }
