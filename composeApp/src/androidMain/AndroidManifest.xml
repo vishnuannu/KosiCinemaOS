@@ -8,6 +8,11 @@
 
     <application>
         <activity
+            android:name="com.nuvio.app.features.asian.AsianDramaDiscoveryActivity"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+        <activity
             android:name="com.nuvio.app.features.youtube.OfficialYouTubePlayerActivity"
             android:exported="false"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
