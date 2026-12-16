@@ -3,7 +3,7 @@ package com.nuvio.app.features.streams
 
 /**
  * Auto-pick ranking shared with the CinemaOS TV app: provider priority first
- * (Movy > HdHub > Wing > MovieBox > Hindmoviez > 4KHDHub > VegaMovies > HDhub4u > Movies4u; anime: Anikoto > AnimeWorld > KickAssAnime > AnimeSalt > MegaPlay),
+ * (Movy > HdHub > Wing > MovieBox > Hindmoviez > 4KHDHub > VegaMovies > HDhub4u > Movies4u; anime providers removed),
  * then the best quality this device can really play, with oversized (high bitrate) links
  * pushed back when a lighter, acceptable alternative exists.
  */
@@ -41,11 +41,6 @@ internal object AutoPlayRanking {
         addonName.contains("Hindmoviez", true) -> 10
         addonName.contains("VegaMovies", true) -> 8
         addonName.contains("Movies4u", true) -> 6
-        addonName.contains("Anikoto", true) -> 5
-        addonName.contains("AnimeWorld", true) -> 4
-        addonName.contains("KickAss", true) -> 3
-        addonName.contains("AnimeSalt", true) -> 2
-        addonName.contains("MegaPlay", true) -> 1
         // Torrents (P2P / debrid) only when nothing direct is left.
         addonName.contains("Torrentio", true) -> -1
         else -> 0
