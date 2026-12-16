@@ -99,8 +99,7 @@ internal fun PlaybackTitleOverlay(
                 Text(title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
             }
-            if (!episode.isNullOrBlank()) Text(episode, color = Color.White, fontSize = 15.sp,
-                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Keep the active source details directly below the title, before episode metadata.
             val playbackBadges = listOfNotNull(
                 providerName?.takeIf { it.isNotBlank() },
                 quality?.takeIf { it.isNotBlank() },
@@ -120,6 +119,8 @@ internal fun PlaybackTitleOverlay(
                     }
                 }
             }
+            if (!episode.isNullOrBlank()) Text(episode, color = Color.White, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val ratingValue = rating?.toDoubleOrNull()?.takeIf { it > 0 }
             if (metaLine.isNotBlank() || ratingValue != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
