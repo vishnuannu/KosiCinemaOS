@@ -79,6 +79,17 @@ class AsianDramaDiscoveryActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(top)
 
+        val catalogueButton = Button(this).apply {
+            text = "Browse real dramas & episodes"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(105, 55, 170), dp(10))
+            setOnClickListener { startActivity(Intent(this@AsianDramaDiscoveryActivity, AsianDramaCatalogActivity::class.java)) }
+        }
+        val catalogueParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44))
+        catalogueParams.topMargin = dp(12)
+        root.addView(catalogueButton, catalogueParams)
+
         val search = EditText(this).apply {
             hint = "Search country or channel..."
             setSingleLine(true)
