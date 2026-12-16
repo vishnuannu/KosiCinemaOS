@@ -1,6 +1,5 @@
 package com.nuvio.app.features.streams
 
-import com.nuvio.app.features.settings.CinemaSettingsRepository
 
 /**
  * Auto-pick ranking shared with the CinemaOS TV app: provider priority first
@@ -131,7 +130,7 @@ internal object AutoPlayRanking {
      */
     fun isEarlyAcceptable(
         stream: StreamItem,
-        preferredLanguage: String = CinemaSettingsRepository.preferredAudioLanguage.value,
+        preferredLanguage: String = "hi",
     ): Boolean {
         if (cameraRelease.containsMatchIn(textOf(stream) + " " + stream.behaviorHints.filename.orEmpty())) return false
         if (providerRank(stream.addonName) <= 0) return true
@@ -151,17 +150,21 @@ internal object AutoPlayRanking {
     fun rank(
         streams: List<StreamItem>,
         isSeries: Boolean,
-        preferredLanguage: String = CinemaSettingsRepository.preferredAudioLanguage.value,
+        preferredLanguage: String = "hi",
     ): List<StreamItem> {
         fun releaseLabel(s: StreamItem) = textOf(s) + " " + s.behaviorHints.filename.orEmpty()
         if (streams.any { retailRelease.containsMatchIn(releaseLabel(it)) && !cameraRelease.containsMatchIn(releaseLabel(it)) }) {
             val (camera, other) = streams.partition { cameraRelease.containsMatchIn(releaseLabel(it)) }
             if (camera.isNotEmpty()) return rank(other, isSeries, preferredLanguage) + camera
         }
-        if (streams.any { SourceLanguage.tier(SourceLanguage.of(it), preferredLanguage) == 2 && playableHeight(it) > 0 }) {
+        val hasPreferredAudio = streams.any {
+            SourceLanguage.tier(SourceLanguage.of(it), preferredLanguage) == 2 && playableHeight(it) > 0
+        }
+        if (hasPreferredAudio) {
             val matching = streams.filterNot {
                 val audio = SourceLanguage.of(it)
-                audio.kind == StreamAudioKind.DUB && audio.codes.isNotEmpty() && SourceLanguage.tier(audio, preferredLanguage) == 0
+                audio.kind == StreamAudioKind.DUB && audio.codes.isNotEmpty() &&
+                    SourceLanguage.tier(audio, preferredLanguage) == 0
             }
             if (matching.size < streams.size) return rank(matching, isSeries, preferredLanguage)
         }
@@ -183,7 +186,7 @@ internal object AutoPlayRanking {
         val (demoted, kept) = ranked.partition { isForeignMovieBoxDub(it) }
         val ordered = kept.sortedWith(
             compareByDescending<Ranked> { if (playableHeight(it.stream) > 0) 1 else 0 }
-                .thenByDescending { SourceLanguage.tier(it.lang, preferredLanguage) }
+                .thenByDescending { if (hasPreferredAudio) SourceLanguage.tier(it.lang, preferredLanguage) else 1 }
                 .thenByDescending {
                     val preferred = preferredProviderName
                     if (preferred != null && it.stream.addonName.equals(preferred, ignoreCase = true)) 1 else 0

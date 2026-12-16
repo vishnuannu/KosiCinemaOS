@@ -44,6 +44,7 @@ import com.nuvio.app.features.player.skip.internalSkipAction
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.streams.streamAddonInstanceId
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -158,6 +159,16 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
     val keyFocusRequester = remember { FocusRequester() }
     LaunchedEffect(keyFocusRequester) {
         keyFocusRequester.requestFocus()
+    }
+
+    // Give an automatically selected source 35 seconds to start; manual source choices are excluded.
+    LaunchedEffect(activeSourceUrl, sourceRetryGeneration, activePlaybackKey, initialLoadCompleted) {
+        val candidateUrl = activeSourceUrl
+        if (candidateUrl.isBlank() || candidateUrl != autoSelectedSourceUrl || initialLoadCompleted) return@LaunchedEffect
+        delay(35_000L)
+        if (!initialLoadCompleted && activeSourceUrl == candidateUrl && autoSelectedSourceUrl == candidateUrl) {
+            tryFallbackToNextSourceAfterError("Source did not start within 35 seconds")
+        }
     }
 
     BindAutoSyncRuntimeEffects() // AutoSync hook
