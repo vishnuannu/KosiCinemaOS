@@ -231,23 +231,7 @@ internal fun CinemaosPlayerControls(
                     }
                 }
 
-                // Middle-left: lock.
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = sideInset),
-                ) {
-                    PlayerAction(
-                        description = stringResource(
-                            if (isLocked) Res.string.compose_player_unlock_controls else Res.string.compose_player_lock_controls,
-                        ),
-                        onClick = onLockToggle,
-                        icon = if (isLocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
-                        iconSize = metrics.headerIconSize,
-                        tint = foreground,
-                    )
-                }
-            }
+
             if (showPlaybackControls && !isLive && playbackSnapshot.durationMs > 0L) {
                 val remainingMs = (playbackSnapshot.durationMs - displayedPositionMs).coerceAtLeast(0L)
                 val endEpochMs = wallClockEpochMs + remainingMs
