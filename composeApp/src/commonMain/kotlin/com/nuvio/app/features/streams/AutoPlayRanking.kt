@@ -131,7 +131,7 @@ internal object AutoPlayRanking {
         if (providerRank(stream.addonName) <= 0) return true
         if (playableHeight(stream) <= 0) return false
         val tier = SourceLanguage.tier(SourceLanguage.of(stream), preferredLanguage)
-        return tier == 2 || (tier == 1 && preferredLanguage == CinemaSettingsRepository.DEFAULT_AUDIO_LANGUAGE)
+        return tier == 2 || (tier == 1 && preferredLanguage == "en")
     }
 
     private class Ranked(val stream: StreamItem, val index: Int, val lang: SourceLanguageInfo)
