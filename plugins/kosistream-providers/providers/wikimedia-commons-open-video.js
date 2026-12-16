@@ -10,7 +10,7 @@ function clean(value) {
 }
 
 function norm(value) {
-  return clean(value).toLowerCase()
+  return clean(value).replace(/^File:/i, "").toLowerCase()
     .replace(/\.[a-z0-9]{2,5}$/i, "")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
