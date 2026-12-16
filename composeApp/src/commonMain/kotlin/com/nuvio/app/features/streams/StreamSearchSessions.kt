@@ -340,9 +340,9 @@ private fun CoroutineScope.launchStreamSearchTasks(
             // the next wave when the current wave returned no usable links. When auto-play
             // starts, the shared search is cancelled and later providers are never contacted.
             val firstWaveSize = 4
-            regular.chunked(firstWaveSize).forEach { wave ->
+            for (wave in regular.chunked(firstWaveSize)) {
                 wave.map { target -> launch { runNative(target) } }.joinAll()
-                if (foundAny.get()) return@forEach
+                if (foundAny.get()) break
             }
             lastResort.forEach { target -> runNative(target) }
         }
