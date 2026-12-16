@@ -22,6 +22,27 @@
         "metadata-declared"
       ],
       "supportsExternalPlayer": true
+    },
+    {
+      "id": "wikimedia-commons-open-video",
+      "name": "Wikimedia Commons — Open Video",
+      "description": "Searches Wikimedia Commons for exact-title movie videos and returns files only when file metadata declares Public Domain, CC0, CC BY 4.0, or CC BY-SA 4.0. Movies only.",
+      "version": "1.0.0",
+      "author": "KosiCinemaOS",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/wikimedia-commons-open-video.js",
+      "enabled": true,
+      "formats": [
+        "webm",
+        "mp4",
+        "ogv"
+      ],
+      "contentLanguage": [
+        "metadata-declared"
+      ],
+      "supportsExternalPlayer": true
     }
   ]
 }
