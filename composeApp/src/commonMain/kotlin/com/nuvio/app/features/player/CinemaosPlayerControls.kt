@@ -243,7 +243,7 @@ internal fun CinemaosPlayerControls(
                         ),
                         onClick = onLockToggle,
                         icon = if (isLocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
-                        iconSize = metrics.headerIconSize * 1.35f,
+                        iconSize = metrics.headerIconSize,
                         tint = foreground,
                     )
                 }
