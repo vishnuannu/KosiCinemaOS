@@ -1,0 +1,27 @@
+{
+  "name": "KosiStream Open Library",
+  "version": "1.0.0",
+  "description": "A rights-filtered Internet Archive provider for public-domain and openly licensed feature films.",
+  "author": "KosiCinemaOS",
+  "scrapers": [
+    {
+      "id": "internet-archive-open-films",
+      "name": "Internet Archive — Open Films",
+      "description": "Searches Internet Archive feature films and returns MP4 files only when the item metadata declares an allowed Public Domain, CC BY, or CC BY-SA licence. Movies only.",
+      "version": "1.0.0",
+      "author": "KosiCinemaOS",
+      "supportedTypes": [
+        "movie"
+      ],
+      "filename": "providers/internet-archive-open-films.js",
+      "enabled": true,
+      "formats": [
+        "mp4"
+      ],
+      "contentLanguage": [
+        "metadata-declared"
+      ],
+      "supportsExternalPlayer": true
+    }
+  ]
+}
