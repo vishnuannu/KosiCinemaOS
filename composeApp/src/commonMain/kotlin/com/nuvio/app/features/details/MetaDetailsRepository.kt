@@ -43,6 +43,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
 
+internal fun matchesRequestedImdbIdentity(requestedId: String, meta: MetaDetails): Boolean {
+    fun normalizeImdbId(value: String?): String? {
+        val candidate = value
+            ?.trim()
+            ?.removePrefix("imdb:")
+            ?.substringAfterLast(':')
+            ?.takeIf { it.startsWith("tt", ignoreCase = true) }
+            ?: return null
+        return candidate.lowercase()
+    }
+
+    val requestedImdbId = normalizeImdbId(requestedId) ?: return true
+    return normalizeImdbId(meta.id) == requestedImdbId ||
+        normalizeImdbId(meta.imdbId) == requestedImdbId
+}
+
 object MetaDetailsRepository {
     private data class CachedMetaEntry(
         val baseMeta: MetaDetails,
@@ -289,6 +305,13 @@ object MetaDetailsRepository {
             val payload = fetchAddonResponseText(url)
             log.d { "Raw payload length=${payload.length}, first 500 chars: ${payload.take(500)}" }
             val result = MetaDetailsParser.parse(payload)
+            if (!matchesRequestedImdbIdentity(requestedId = id, meta = result)) {
+                log.w {
+                    "Ignoring mismatched meta response: requested=${id} returned=${result.id} imdb=${result.imdbId} " +
+                        "manifest=${manifest.transportUrl}"
+                }
+                return null
+            }
             if (manifest.isSportsAddonManifest()) {
                 // Live sports events and channels have no TMDB / MDBList entry; only strip the addon branding.
                 return result.withoutSportsBranding()
