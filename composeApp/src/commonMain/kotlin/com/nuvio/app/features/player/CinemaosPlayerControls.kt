@@ -243,7 +243,7 @@ internal fun CinemaosPlayerControls(
                         ),
                         onClick = onLockToggle,
                         icon = if (isLocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
-                        iconSize = metrics.headerIconSize,
+                        iconSize = metrics.headerIconSize * 1.35f,
                         tint = foreground,
                     )
                 }
@@ -551,8 +551,8 @@ private fun TrackLanguageAction(
         if (flag != null) {
             Text(
                 text = flag,
-                fontSize = 13.sp,
-                lineHeight = 13.sp,
+                fontSize = 18.sp,
+                lineHeight = 18.sp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(end = 1.dp, top = 1.dp),
