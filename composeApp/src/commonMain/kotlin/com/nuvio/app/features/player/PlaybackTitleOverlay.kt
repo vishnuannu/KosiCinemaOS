@@ -65,6 +65,9 @@ internal fun PlaybackTitleOverlay(
     title: String,
     episode: String?,
     visible: Boolean,
+    providerName: String? = null,
+    quality: String? = null,
+    audio: String? = null,
     modifier: Modifier = Modifier,
     logoUrl: String? = null,
     metaLine: String = "",
@@ -98,6 +101,25 @@ internal fun PlaybackTitleOverlay(
             }
             if (!episode.isNullOrBlank()) Text(episode, color = Color.White, fontSize = 15.sp,
                 fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val playbackBadges = listOfNotNull(
+                providerName?.takeIf { it.isNotBlank() },
+                quality?.takeIf { it.isNotBlank() },
+                audio?.takeIf { it.isNotBlank() },
+            )
+            if (playbackBadges.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    playbackBadges.forEach { badge ->
+                        Text(
+                            text = badge,
+                            color = Color.White.copy(alpha = 0.92f),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
             val ratingValue = rating?.toDoubleOrNull()?.takeIf { it > 0 }
             if (metaLine.isNotBlank() || ratingValue != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
