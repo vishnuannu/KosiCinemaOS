@@ -86,16 +86,19 @@ async function getPlayableFiles(item, requestedTitle, requestedYear) {
       !isExactTitleMatch(metadataTitle, requestedTitle, requestedYear)) return [];
 
   const files = Array.isArray(record.files) ? record.files : [];
+  const expectedFilePrefix = normalizeTitle(requestedTitle + " " + requestedYear);
   return files.filter(function (file) {
     const name = cleanText(file && file.name);
+    const normalizedName = normalizeTitle(name.replace(/\\.[^.]+$/, ""));
     const format = cleanText(file && file.format).toLowerCase();
-    return /\.mp4$/i.test(name) &&
+    const filenameMatches = normalizedName.indexOf(expectedFilePrefix) === 0;
+    return filenameMatches && /\.mp4$/i.test(name) &&
       (format.indexOf("mpeg4") >= 0 || format.indexOf("h.264") >= 0 || format.indexOf("mp4") >= 0) &&
       file.source !== "metadata";
   }).slice(0, 3).map(function (file) {
     const name = cleanText(file.name);
-    const quality = cleanText(file.height) ? String(file.height) + "p" :
-      (name.match(/(2160|1440|1080|720|480)p/i) || [])[0] || "MP4";
+    const filenameQuality = (name.match(/(2160|1440|1080|720|480)p/i) || [])[0];
+    const quality = filenameQuality || (cleanText(file.height) ? String(file.height) + "p" : "MP4");
     return {
       title: metadataTitle,
       name: name,
