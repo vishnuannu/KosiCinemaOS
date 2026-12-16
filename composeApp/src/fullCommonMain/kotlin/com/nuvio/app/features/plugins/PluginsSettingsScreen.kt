@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -92,6 +93,11 @@ fun PluginsSettingsPageContent(
     val coroutineScope = rememberCoroutineScope()
 
     var repositoryUrl by rememberSaveable { mutableStateOf("") }
+    var providerQuery by rememberSaveable { mutableStateOf("") }
+    var providerTypeFilter by rememberSaveable { mutableStateOf("all") }
+    var providerLanguageFilter by rememberSaveable { mutableStateOf("all") }
+    var providerQualityFilter by rememberSaveable { mutableStateOf("all") }
+    var providerEnabledFilter by rememberSaveable { mutableStateOf("all") }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var isAdding by remember { mutableStateOf(false) }
 
@@ -115,6 +121,19 @@ fun PluginsSettingsPageContent(
             ),
         )
     }
+
+    val filteredScrapers = remember(sortedScrapers, providerQuery, providerTypeFilter, providerLanguageFilter, providerQualityFilter, providerEnabledFilter) {
+        sortedScrapers.filter { scraper ->
+            val queryMatches = providerQuery.isBlank() || scraper.name.contains(providerQuery, ignoreCase = true) || scraper.description.contains(providerQuery, ignoreCase = true)
+            val typeMatches = providerTypeFilter == "all" || scraper.supportsType(providerTypeFilter)
+            val languageMatches = providerLanguageFilter == "all" || scraper.contentLanguage.any { it.equals(providerLanguageFilter, ignoreCase = true) }
+            val qualityMatches = providerQualityFilter == "all" || scraper.formats.orEmpty().any { it.contains(providerQualityFilter, ignoreCase = true) }
+            val enabledMatches = providerEnabledFilter == "all" || (providerEnabledFilter == "enabled" && scraper.enabled) || (providerEnabledFilter == "disabled" && !scraper.enabled)
+            queryMatches && typeMatches && languageMatches && qualityMatches && enabledMatches
+        }
+    }
+    val providerLanguages = remember(sortedScrapers) { sortedScrapers.flatMap { it.contentLanguage }.distinct().sorted() }
+    val providerQualities = remember(sortedScrapers) { sortedScrapers.flatMap { it.formats.orEmpty() }.distinct().sorted() }
 
     val repoFallbackLabel = stringResource(Res.string.plugins_repo_fallback_label)
     val testFailedDefault = stringResource(Res.string.plugins_test_failed)
@@ -334,6 +353,41 @@ fun PluginsSettingsPageContent(
         }
 
         NuvioSectionLabel(stringResource(Res.string.plugins_section_providers))
+        if (sortedScrapers.isNotEmpty()) {
+            NuvioSurfaceCard {
+                NuvioInputField(value = providerQuery, onValueChange = { providerQuery = it }, placeholder = "Search providers")
+                Spacer(modifier = Modifier.height(10.dp))
+                Text("Content type", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("all" to "All", "movie" to "Movies", "tv" to "Series").forEach { (value, label) ->
+                        FilterChip(selected = providerTypeFilter == value, onClick = { providerTypeFilter = value }, label = { Text(label) })
+                    }
+                }
+                Text("Provider status", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("all" to "All", "enabled" to "Enabled", "disabled" to "Disabled").forEach { (value, label) ->
+                        FilterChip(selected = providerEnabledFilter == value, onClick = { providerEnabledFilter = value }, label = { Text(label) })
+                    }
+                }
+                if (providerLanguages.isNotEmpty()) {
+                    Text("Language", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (listOf("all") + providerLanguages).forEach { value ->
+                            FilterChip(selected = providerLanguageFilter == value, onClick = { providerLanguageFilter = value }, label = { Text(if (value == "all") "All" else value) })
+                        }
+                    }
+                }
+                if (providerQualities.isNotEmpty()) {
+                    Text("Quality / format", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (listOf("all") + providerQualities).forEach { value ->
+                            FilterChip(selected = providerQualityFilter == value, onClick = { providerQualityFilter = value }, label = { Text(if (value == "all") "All" else value) })
+                        }
+                    }
+                }
+                Text("${filteredScrapers.size} of ${sortedScrapers.size} providers", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         if (sortedScrapers.isEmpty()) {
             NuvioSurfaceCard {
                 Text(
@@ -342,8 +396,10 @@ fun PluginsSettingsPageContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        } else if (filteredScrapers.isEmpty()) {
+            NuvioSurfaceCard { Text("No providers match these filters.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
-            sortedScrapers.forEach { scraper ->
+            filteredScrapers.forEach { scraper ->
                 val scraperResults = testResults[scraper.id]
                 val isTestingThisScraper = testingScraperId == scraper.id
                 val repositoryName = repositoryNameByUrl[scraper.repositoryUrl]
