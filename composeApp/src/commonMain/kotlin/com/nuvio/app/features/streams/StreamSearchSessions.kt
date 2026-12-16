@@ -336,7 +336,14 @@ private fun CoroutineScope.launchStreamSearchTasks(
                     ),
                 )
             }
-            regular.map { target -> launch { runNative(target) } }.joinAll()
+            // Fast-start strategy: query a small first wave concurrently. Only contact
+            // the next wave when the current wave returned no usable links. When auto-play
+            // starts, the shared search is cancelled and later providers are never contacted.
+            val firstWaveSize = 4
+            regular.chunked(firstWaveSize).forEach { wave ->
+                wave.map { target -> launch { runNative(target) } }.joinAll()
+                if (foundAny.get()) return@forEach
+            }
             lastResort.forEach { target -> runNative(target) }
         }
     }
