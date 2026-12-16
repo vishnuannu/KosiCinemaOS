@@ -2,6 +2,8 @@ package com.nuvio.app.features.asian
 
 import android.content.Intent
 import android.graphics.Color
+import android.text.Editable
+import android.text.TextWatcher
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
@@ -214,4 +216,12 @@ class AsianDramaDiscoveryActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_OPEN = "com.kosicinemaos.app.asian.OPEN"
     }
+}
+
+private class SimpleTextWatcher(private val onChanged: (String) -> Unit) : TextWatcher {
+    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+        onChanged(s?.toString().orEmpty())
+    }
+    override fun afterTextChanged(s: Editable?) = Unit
 }
