@@ -1,0 +1,27 @@
+{
+  "name": "CinemaOS DASH Lab",
+  "version": "1.0.0",
+  "description": "Authorized public DASH playback test streams for validating MPD playback, adaptive quality, and audio/subtitle track handling. Test assets only; not a movie or drama catalogue.",
+  "author": "KosiCinemaOS",
+  "scrapers": [
+    {
+      "id": "cinemaos-dash-lab",
+      "name": "CinemaOS · DASH Lab (Test Only)",
+      "description": "Public DASH sample videos for player compatibility testing. Returned streams are clearly labeled test assets.",
+      "version": "1.0.0",
+      "filename": "cinemaos-dash-lab.js",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "enabled": true,
+      "hasSettings": false,
+      "contentLanguage": [
+        "en"
+      ],
+      "formats": [
+        "dash"
+      ]
+    }
+  ]
+}
