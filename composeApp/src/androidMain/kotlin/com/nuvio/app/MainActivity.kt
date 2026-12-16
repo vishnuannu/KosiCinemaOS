@@ -214,6 +214,20 @@ open class MainActivity : AppCompatActivity() {
     private fun handleIncomingAppIntent(intent: Intent?) {
         val appUrl = (intent?.dataString ?: intent?.getStringExtra(LinkActivity.EXTRA_LINK))?.trim().orEmpty()
         if (appUrl.isBlank()) return
+
+        val parsed = runCatching { android.net.Uri.parse(appUrl) }.getOrNull()
+        if (parsed?.scheme.equals("cinemaos", ignoreCase = true) &&
+            parsed?.host.equals("youtube", ignoreCase = true)
+        ) {
+            val videoId = parsed?.getQueryParameter("id").orEmpty()
+            val title = parsed?.getQueryParameter("title").orEmpty()
+            startActivity(
+                Intent(this, com.nuvio.app.features.youtube.OfficialYouTubePlayerActivity::class.java)
+                    .putExtra(com.nuvio.app.features.youtube.OfficialYouTubePlayerActivity.EXTRA_VIDEO_ID, videoId)
+                    .putExtra(com.nuvio.app.features.youtube.OfficialYouTubePlayerActivity.EXTRA_TITLE, title),
+            )
+            return
+        }
         handleAppUrl(appUrl)
     }
 }
