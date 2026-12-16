@@ -172,7 +172,7 @@ internal fun CinemaosPlayerControls(
                 .padding(horizontal = horizontalSafePadding),
         ) {
             if (showPlaybackControls) {
-                // Top-left: back and title.
+                // Top-left: back button only; the title is shown by PlaybackTitleOverlay.
                 Row(
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -190,34 +190,7 @@ internal fun CinemaosPlayerControls(
                         iconSize = metrics.headerIconSize,
                         contentDescription = stringResource(Res.string.compose_player_close),
                     )
-                    if (title.isNotBlank()) {
-                        Column(modifier = Modifier.weight(1f, fill = false)) {
-                            Text(
-                                text = title,
-                                style = typeScale.titleLg.copy(
-                                    fontSize = if (compact) 16.sp else 20.sp,
-                                    lineHeight = if (compact) 20.sp else 24.sp,
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                color = foreground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (seasonNumber != null && episodeNumber != null) {
-                                val displayTitle = localizedEpisodeTitle(episodeTitle, episodeNumber) ?: episodeTitle
-                                Text(
-                                    text = buildString {
-                                        append("S").append(seasonNumber).append(" E").append(episodeNumber)
-                                        if (!displayTitle.isNullOrBlank()) append("  ").append(displayTitle)
-                                    },
-                                    style = typeScale.bodyMd.copy(fontSize = metrics.episodeInfoSize),
-                                    color = foreground.copy(alpha = 0.75f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
+
                 }
 
                 // Top-right: party, external player, engine switch and lock.
