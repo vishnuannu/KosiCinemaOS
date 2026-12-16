@@ -1,0 +1,452 @@
+{
+  "name": "KosiStream Providers",
+  "version": "0.1.0",
+  "description": "Metadata directory for movie, series and Asian-drama provider discovery. Entries are not executable plugins and do not imply playback availability or distribution rights.",
+  "animeIncluded": false,
+  "filters": {
+    "content": [
+      "All",
+      "Movies",
+      "Series",
+      "Asian Drama"
+    ],
+    "asianRegions": [
+      "Korean",
+      "Chinese",
+      "Japanese",
+      "Thai"
+    ],
+    "audio": [
+      "Hindi Dubbed",
+      "English",
+      "Multi-Audio",
+      "Original"
+    ],
+    "quality": [
+      "480p",
+      "720p",
+      "1080p",
+      "4K"
+    ],
+    "status": [
+      "Not Tested",
+      "Verified Authorized",
+      "Unavailable"
+    ]
+  },
+  "providers": [
+    {
+      "id": "vidlink",
+      "name": "Vidlink",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "videasy",
+      "name": "Videasy",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "hexa",
+      "name": "Hexa",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "vidzee",
+      "name": "Vidzee",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "vidrock",
+      "name": "Vidrock",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "vidfast",
+      "name": "VidFast",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "vidcore",
+      "name": "Vidcore",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "vaplayer",
+      "name": "VaPlayer",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "primesrc",
+      "name": "PrimeSrc",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "showbox",
+      "name": "ShowBox",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "moviebox",
+      "name": "MovieBox",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "allmovieland",
+      "name": "AllMovieLand",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "cinejoy",
+      "name": "Cinejoy",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "4khdhub",
+      "name": "4KHDHub",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "uhdmovies",
+      "name": "UHDMovies",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "moviesmod",
+      "name": "MoviesMod",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "moviesdrive",
+      "name": "MoviesDrive",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "vegamovies",
+      "name": "VegaMovies",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "rogmovies",
+      "name": "RogMovies",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "bollyflix",
+      "name": "Bollyflix",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "hdhub4u",
+      "name": "HDHub4u",
+      "contentTypes": [
+        "movie",
+        "series"
+      ],
+      "tags": [
+        "movies-series"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only. Plugin compatibility, playback and distribution rights have not been verified."
+    },
+    {
+      "id": "kisskh",
+      "name": "KissKH",
+      "contentTypes": [
+        "series"
+      ],
+      "tags": [
+        "asian-drama",
+        "korean",
+        "chinese",
+        "japanese",
+        "thai"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only; rights and playback not verified."
+    },
+    {
+      "id": "onetouchtv",
+      "name": "OneTouchTV",
+      "contentTypes": [
+        "series"
+      ],
+      "tags": [
+        "asian-drama",
+        "korean",
+        "chinese",
+        "japanese"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only; rights and playback not verified."
+    },
+    {
+      "id": "onlykdrama",
+      "name": "OnlyKDrama",
+      "contentTypes": [
+        "series"
+      ],
+      "tags": [
+        "asian-drama",
+        "korean"
+      ],
+      "audioLanguages": [],
+      "qualities": [],
+      "status": "Not Tested",
+      "executable": false,
+      "rightsVerified": false,
+      "notes": "Directory entry only; rights and playback not verified."
+    }
+  ]
+}
