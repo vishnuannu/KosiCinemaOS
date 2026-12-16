@@ -1,5 +1,6 @@
 package com.nuvio.app.features.plugins
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,6 +82,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PluginsSettingsPageContent(
     modifier: Modifier = Modifier,
+    onPlayTestResult: ((PluginScraper, PluginRuntimeResult) -> Unit)? = null,
 ) {
     LaunchedEffect(Unit) {
         PluginRepository.initialize()
@@ -468,8 +470,13 @@ fun PluginsSettingsPageContent(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         scraperResults.take(8).forEach { result ->
+                            val playableTestUrl = result.url.isHttpStreamUrl()
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(enabled = playableTestUrl && onPlayTestResult != null) {
+                                        onPlayTestResult?.invoke(scraper, result)
+                                    },
                                 verticalAlignment = Alignment.Top,
                             ) {
                                 Icon(
@@ -514,6 +521,14 @@ fun PluginsSettingsPageContent(
             }
         )
     }
+}
+
+private fun String.isHttpStreamUrl(): Boolean {
+    val candidate = trim()
+    if (!candidate.startsWith("https://", ignoreCase = true) &&
+        !candidate.startsWith("http://", ignoreCase = true)
+    ) return false
+    return candidate.substringAfter("://", "").substringBefore('/').substringBefore('?').isNotBlank()
 }
 
 private fun String.fallbackRepositoryLabel(fallback: String): String {

@@ -142,6 +142,7 @@ import com.nuvio.app.features.player.recordExternalPlaybackProgress
 import com.nuvio.app.features.player.ExternalPlayerPlatform
 import com.nuvio.app.features.player.PlayerLaunch
 import com.nuvio.app.features.player.PlayerLaunchStore
+import com.nuvio.app.features.plugins.toPlayerLaunch
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.player.SubtitleLanguageOption
 import com.nuvio.app.features.player.prepareExternalPlayerLaunch
@@ -1700,7 +1701,32 @@ internal fun MainAppContent(
                 if (AppFeaturePolicy.pluginsEnabled) {
                     entry<PluginsSettingsRoute> { route ->
                         SettingsDestination(route, navController) { onBack ->
-                            PluginsSettingsScreen(onBack = onBack)
+                            PluginsSettingsScreen(
+                                onBack = onBack,
+                                onPlayTestResult = { scraper, result ->
+                                    result.toPlayerLaunch(
+                                        profileId = activePlaybackProfileId,
+                                        pluginId = scraper.id,
+                                        parentMetaId = "plugin-test:${scraper.id}:${result.title}",
+                                        parentMetaType = "movie",
+                                    ).fold(
+                                        onSuccess = { playerLaunch ->
+                                            val launchId = PlayerLaunchStore.put(playerLaunch)
+                                            navController.navigate(
+                                                PlayerRoute(
+                                                    launchId = launchId,
+                                                    title = playerLaunch.title,
+                                                ),
+                                            )
+                                        },
+                                        onFailure = { error ->
+                                            NuvioToastController.show(
+                                                error.message ?: "This test stream cannot be played",
+                                            )
+                                        },
+                                    )
+                                },
+                            )
                         }
                     }
                 }
