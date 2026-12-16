@@ -217,12 +217,6 @@ open class MainActivity : AppCompatActivity() {
 
         val parsed = runCatching { android.net.Uri.parse(appUrl) }.getOrNull()
         if (parsed?.scheme.equals("cinemaos", ignoreCase = true) &&
-            parsed?.host.equals("asian-drama", ignoreCase = true)
-        ) {
-            startActivity(Intent(this, com.nuvio.app.features.asian.AsianDramaDiscoveryActivity::class.java))
-            return
-        }
-        if (parsed?.scheme.equals("cinemaos", ignoreCase = true) &&
             parsed?.host.equals("youtube", ignoreCase = true)
         ) {
             val videoId = parsed?.getQueryParameter("id").orEmpty()
