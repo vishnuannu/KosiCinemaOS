@@ -340,10 +340,14 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
             PlaybackTitleOverlay(
                 title = title,
                 episode = if (isEpisode) "S$activeSeasonNumber E$activeEpisodeNumber${activeEpisodeTitle?.let { " · $it" }.orEmpty()}" else null,
-                visible = introVisible,
-                providerName = activeProviderName,
-                quality = parseStreamInfo(listOf(activeStreamTitle, activeStreamSubtitle, activeSourceFilename)).qualityLabel,
-                audio = audioTracks.firstOrNull { it.isSelected }?.language,
+                // Keep title and active-source badges visible whenever the player controls are shown.
+                // The short intro remains available while controls are hidden.
+                visible = introVisible || controlsVisible,
+                providerName = activeProviderName.takeIf { it.isNotBlank() },
+                quality = parseStreamInfo(listOf(activeStreamTitle, activeStreamSubtitle, activeSourceFilename)).qualityLabel
+                    ?: playbackSnapshot.videoHeight.takeIf { it > 0 }?.let { "${it}p" },
+                audio = audioTracks.firstOrNull { it.isSelected }?.language?.takeIf { it.isNotBlank() }
+                    ?: parseStreamInfo(listOf(activeStreamTitle, activeStreamSubtitle, activeSourceFilename)).languages.firstOrNull()?.name,
                 logoUrl = nowPlayingLogo,
                 metaLine = metaUiState.meta?.let { playbackTitleMetaLine(it.releaseInfo, it.genres, it.runtime) }.orEmpty(),
                 rating = metaUiState.meta?.let { it.imdbRating ?: it.tmdbRating },
