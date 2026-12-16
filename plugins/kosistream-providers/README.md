@@ -1,19 +1,29 @@
 # KosiStream Providers
 
-A metadata-only provider directory for KosiCinemaOS.
+A provider directory and executable plugin repository for KosiCinemaOS.
 
-## Scope
-- Movies and series providers plus Asian drama discovery.
-- Anime providers are intentionally excluded.
-- One consolidated catalog with filter metadata for content type, Asian region, audio language, quality and test status.
+## Executable provider
 
-## Important
-This catalog is **not an executable plugin repository**. Names are directory entries only. It does not contain scraping code, stream resolvers, authentication bypasses or playback URLs. No provider is marked working, authorized or compatible until separately verified.
+- **Internet Archive — Open Films**: searches Internet Archive movie records and returns MP4 files only when both indexed and item-level metadata declare Public Domain Mark 1.0, CC BY 4.0, or CC BY-SA 4.0.
+- Movie-only. It does not promise Hindi audio or series coverage; language is taken from item metadata and may be unknown.
+- The licence metadata is a screening signal, not a legal guarantee. Review the item's rights statement before reuse or redistribution.
 
-Only providers with documented permission or legitimate public-domain / openly licensed content sources should be converted into executable plugins. Audio language and quality are populated only after a real source is tested; blank values mean unknown, not unavailable.
+## Install in KosiCinemaOS
 
-## Catalog
-See [catalog.json](./catalog.json).
+Add this repository manifest in Settings → Plugins → Add Repository:
 
-## Planned app integration
-The KosiCinemaOS UI can load this catalog and filter the directory. Actual playback integration requires a separate, compatible and rights-cleared plugin implementation.
+`https://raw.githubusercontent.com/vishnuannu/KosiCinemaOS/cinemaos/plugins/kosistream-providers/manifest.json`
+
+Then refresh the repository and enable **Internet Archive — Open Films**.
+
+## Scope and limitations
+
+The 24-entry `catalog.json` remains a discovery directory; those names are not executable providers and are not marked working or rights-cleared. The executable Internet Archive provider is a separate, conservative public/open-licence integration.
+
+This repository does not include third-party site scrapers, DRM circumvention, authentication bypasses, paywall bypasses, or extraction of unlicensed copyrighted streams.
+
+## Files
+
+- `catalog.json`: metadata-only directory of candidate provider names.
+- `manifest.json`: executable plugin manifest.
+- `providers/internet-archive-open-films.js`: original KosiCinemaOS-compatible provider code.
