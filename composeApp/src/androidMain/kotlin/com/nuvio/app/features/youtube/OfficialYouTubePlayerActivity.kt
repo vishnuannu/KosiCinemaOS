@@ -53,6 +53,11 @@ class OfficialYouTubePlayerActivity : AppCompatActivity() {
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = true
             settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.safeBrowsingEnabled = true
+            setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
             isFocusable = true
