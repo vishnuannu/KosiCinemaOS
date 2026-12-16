@@ -7,6 +7,35 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class MetaDetailsRepositoryTest {
+    @Test
+    fun rejectsAddonMetaForADifferentImdbTitle() {
+        val selected = MetaDetails(id = "tt1234567", type = "movie", name = "Selected Movie")
+        val wrong = selected.copy(id = "tt7654321", name = "Different Movie")
+
+        assertEquals(true, matchesRequestedImdbIdentity("tt1234567", selected))
+        assertEquals(false, matchesRequestedImdbIdentity("tt1234567", wrong))
+        assertEquals(false, matchesRequestedImdbIdentity("tt1234567", wrong.copy(imdbId = "tt7654321")))
+    }
+
+    @Test
+    fun acceptsMatchingImdbIdWhenAddonUsesDifferentMetaId() {
+        val meta = MetaDetails(
+            id = "provider:movie-42",
+            type = "movie",
+            name = "Selected Movie",
+            imdbId = "tt1234567",
+        )
+
+        assertEquals(true, matchesRequestedImdbIdentity("tt1234567", meta))
+    }
+
+    @Test
+    fun doesNotRestrictNonImdbProviderIds() {
+        val meta = MetaDetails(id = "mal:1234", type = "series", name = "Series")
+
+        assertEquals(true, matchesRequestedImdbIdentity("mal:1234", meta))
+    }
+
     private val preferred = MetaDetails("id", "series", "Localized", poster = "poster", description = "Localized description")
     private val episode = MetaVideo("episode", "Pilot", season = 1, episode = 1)
     private val source = preferred.copy(
