@@ -1,6 +1,7 @@
 package com.nuvio.app.features.home.components
 
 import com.nuvio.app.core.format.formatReleaseDateShortForDisplay
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.MutatePriority
@@ -80,7 +82,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+import com.kmpalette.extensions.painter.rememberPainterDominantColorState
 import kotlin.math.abs
+
+
+private fun Color.blendTowards(target: Color, fraction: Float): Color {
+    val amount = fraction.coerceIn(0f, 1f)
+    return Color(
+        red = red + (target.red - red) * amount,
+        green = green + (target.green - green) * amount,
+        blue = blue + (target.blue - blue) * amount,
+        alpha = alpha + (target.alpha - alpha) * amount,
+    )
+}
 
 private const val HERO_BACKGROUND_PARALLAX = 0.055f
 private const val HERO_BACKGROUND_SCALE = 1.14f
@@ -118,6 +132,7 @@ fun HomeHeroSection(
     showImdbRating: Boolean = true,
     showMdbListRatings: Boolean = false,
     onItemClick: ((MetaPreview) -> Unit)? = null,
+    onDominantColorChanged: ((Color) -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
 
@@ -208,6 +223,35 @@ fun HomeHeroSection(
             ?.let(items::get)
             ?: items[currentPage % items.size]
 
+        val currentItemKey = currentItem.stableKey()
+        var dominantBackdropPainter by remember(currentItemKey) {
+            mutableStateOf<Painter?>(null)
+        }
+        val homeDominantColorState = rememberPainterDominantColorState(
+            defaultColor = MaterialTheme.colorScheme.background,
+            defaultOnColor = MaterialTheme.colorScheme.onBackground,
+        )
+        LaunchedEffect(currentItemKey, dominantBackdropPainter) {
+            dominantBackdropPainter?.let { painter ->
+                runCatching { homeDominantColorState.updateFrom(painter) }
+            }
+        }
+        val homeDominantTarget = if (dominantBackdropPainter != null) {
+            MaterialTheme.colorScheme.background.blendTowards(
+                homeDominantColorState.color,
+                fraction = 0.42f,
+            )
+        } else {
+            MaterialTheme.colorScheme.background
+        }
+        val homeBackdropColor by animateColorAsState(
+            targetValue = homeDominantTarget,
+            label = "home_dominant_backdrop_color",
+        )
+        LaunchedEffect(homeBackdropColor) {
+            onDominantColorChanged?.invoke(homeBackdropColor)
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -254,7 +298,12 @@ fun HomeHeroSection(
                                     if (layout.isTablet) Alignment.TopCenter else Alignment.Center,
                                 ),
                                 contentScale = ContentScale.Crop,
-                                onSuccess = { state -> backdropFocus.onImageLoaded(state.result.image) },
+                                onSuccess = { state ->
+                                    backdropFocus.onImageLoaded(state.result.image)
+                                    if (layer.itemIndex == currentPage % items.size) {
+                                        dominantBackdropPainter = state.painter
+                                    }
+                                },
                                 onError = { backdropFocus.onImageFailed() },
                             )
                         }
@@ -267,10 +316,10 @@ fun HomeHeroSection(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.02f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.12f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.34f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.78f),
+                                    homeBackdropColor.copy(alpha = 0.02f),
+                                    homeBackdropColor.copy(alpha = 0.12f),
+                                    homeBackdropColor.copy(alpha = 0.34f),
+                                    homeBackdropColor.copy(alpha = 0.78f),
                                 ),
                             ),
                         ),
@@ -284,8 +333,8 @@ fun HomeHeroSection(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0f),
-                                    MaterialTheme.colorScheme.background,
+                                    homeBackdropColor.copy(alpha = 0f),
+                                    homeBackdropColor,
                                 ),
                             ),
                         ),
