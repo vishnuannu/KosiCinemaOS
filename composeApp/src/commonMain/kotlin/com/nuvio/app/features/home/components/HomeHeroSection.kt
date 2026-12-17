@@ -82,7 +82,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
-import com.kmpalette.rememberDominantColorState
 import com.kmpalette.extensions.painter.rememberPainterDominantColorState
 import kotlin.math.abs
 
@@ -133,6 +132,7 @@ fun HomeHeroSection(
     showImdbRating: Boolean = true,
     showMdbListRatings: Boolean = false,
     onItemClick: ((MetaPreview) -> Unit)? = null,
+    onDominantColorChanged: ((Color) -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
 
@@ -248,6 +248,9 @@ fun HomeHeroSection(
             targetValue = homeDominantTarget,
             label = "home_dominant_backdrop_color",
         )
+        LaunchedEffect(homeBackdropColor) {
+            onDominantColorChanged?.invoke(homeBackdropColor)
+        }
 
         Box(
             modifier = Modifier
