@@ -42,7 +42,7 @@ data class MetaScreenSectionItem(
 
 data class MetaScreenSettingsUiState(
     val items: List<MetaScreenSectionItem> = emptyList(),
-    val backgroundMode: MetaScreenBackgroundMode = MetaScreenBackgroundMode.Normal,
+    val backgroundMode: MetaScreenBackgroundMode = MetaScreenBackgroundMode.DominantColor,
     val cinematicBackground: Boolean = false,
     val heroTrailerPlayback: Boolean = false,
     val tabLayout: Boolean = false,
@@ -342,7 +342,7 @@ object MetaScreenSettingsRepository {
     fun clearLocalState() {
         hasLoaded = false
         preferences.clear()
-        backgroundMode = MetaScreenBackgroundMode.Normal
+        backgroundMode = MetaScreenBackgroundMode.DominantColor
         heroTrailerPlayback = false
         tabLayout = false
         episodeCardStyle = MetaEpisodeCardStyle.Horizontal
