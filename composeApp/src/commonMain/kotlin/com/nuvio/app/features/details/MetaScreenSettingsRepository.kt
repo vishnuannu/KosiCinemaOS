@@ -230,7 +230,7 @@ object MetaScreenSettingsRepository {
             }.getOrNull()
             if (parsed != null) {
                 backgroundMode = MetaScreenBackgroundMode.parse(parsed.backgroundMode)
-                    ?: MetaScreenBackgroundMode.fromLegacyCinematic(parsed.cinematicBackground)
+                    ?: if (parsed.cinematicBackground) MetaScreenBackgroundMode.Cinematic else MetaScreenBackgroundMode.DominantColor
                 heroTrailerPlayback = parsed.heroTrailerPlayback
                 tabLayout = parsed.tabLayout
                 episodeCardStyle = MetaEpisodeCardStyle.parse(parsed.episodeCardStyle)
