@@ -67,20 +67,42 @@ class HomeCatalogDefinitionTest {
     }
 
     @Test
-    fun `home catalogue uses native discovery and hides installed addon rows`() {
+    fun `home catalogue uses enabled installed addon catalogs`() {
         val installedAddon = ManagedAddon(
             manifestUrl = "https://addon.example/manifest.json",
-            isRefreshing = true,
+            manifest = AddonManifest(
+                id = "installed.catalogue",
+                name = "Installed Catalogue",
+                description = "",
+                version = "1.0.0",
+                resources = listOf(AddonResource(name = "meta", types = listOf("movie", "series"))),
+                types = listOf("movie", "series"),
+                catalogs = listOf(
+                    com.nuvio.app.features.addons.AddonCatalog(
+                        type = "movie",
+                        id = "popular",
+                        name = "Popular Movies",
+                    ),
+                    com.nuvio.app.features.addons.AddonCatalog(
+                        type = "series",
+                        id = "trending",
+                        name = "Trending Series",
+                    ),
+                ),
+                transportUrl = "https://addon.example/manifest.json",
+            ),
         )
 
         val definitions = buildHomeCatalogDefinitions(listOf(installedAddon))
 
-        assertTrue(definitions.any { it.type == "movie" && it.catalogId == "top" })
-        assertTrue(definitions.any { it.type == "series" && it.catalogId == "top" })
-        assertTrue(definitions.all {
-            it.manifestUrl == "https://v3-cinemeta.strem.io/manifest.json" ||
-                it.serverConnectionId != null
+        assertTrue(definitions.any {
+            it.manifestUrl == installedAddon.manifestUrl &&
+                it.type == "movie" && it.catalogId == "popular"
         })
-        assertFalse(definitions.any { it.addonName == "Addon" })
+        assertTrue(definitions.any {
+            it.manifestUrl == installedAddon.manifestUrl &&
+                it.type == "series" && it.catalogId == "trending"
+        })
+        assertFalse(definitions.any { it.manifestUrl == "https://v3-cinemeta.strem.io/manifest.json" })
     }
 }
