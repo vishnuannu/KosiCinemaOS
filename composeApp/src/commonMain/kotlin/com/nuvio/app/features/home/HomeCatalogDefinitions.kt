@@ -41,7 +41,7 @@ fun buildAddonCatalogRefreshSignature(addons: List<ManagedAddon>): List<String> 
     }.sorted()
 
 /** Home discovery uses a built-in catalogue; installed addons remain available to playback. */
-fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
+fun buildHomeCatalogDefinitions(_addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
     buildNativeCatalogDefinitions() + ServerCatalog.homeDefinitions()
 
 private const val NATIVE_CINEMETA_MANIFEST_URL = "https://v3-cinemeta.strem.io/manifest.json"
