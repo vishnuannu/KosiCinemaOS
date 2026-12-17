@@ -65,7 +65,6 @@ class HomeCatalogDefinitionTest {
         assertNotEquals(pendingSignature, loadedSignature)
         assertNotEquals(failedSignature, loadedSignature)
     }
-}
 
     @Test
     fun `home catalogue uses native discovery and hides installed addon rows`() {
@@ -84,3 +83,4 @@ class HomeCatalogDefinitionTest {
         })
         assertFalse(definitions.any { it.addonName == "Addon" })
     }
+}
