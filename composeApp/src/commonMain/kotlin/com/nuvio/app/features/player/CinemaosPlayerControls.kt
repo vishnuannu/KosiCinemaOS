@@ -230,7 +230,7 @@ internal fun CinemaosPlayerControls(
                         )
                     }
                 }
-
+            }
 
             if (showPlaybackControls && !isLive && playbackSnapshot.durationMs > 0L) {
                 val remainingMs = (playbackSnapshot.durationMs - displayedPositionMs).coerceAtLeast(0L)
