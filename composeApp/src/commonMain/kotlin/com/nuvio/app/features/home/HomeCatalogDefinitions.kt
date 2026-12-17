@@ -5,14 +5,8 @@ import com.nuvio.app.features.addons.AddonCatalog
 import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
-import com.nuvio.app.features.addons.isAnimeKitsuAddon
 import com.nuvio.app.features.addons.withoutBuiltInCatalogAddons
-import com.nuvio.app.features.catalog.supportsPagination
 import com.nuvio.app.features.servers.ServerCatalog
-import kotlinx.coroutines.runBlocking
-import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.home_catalog_default_title
-import org.jetbrains.compose.resources.getString
 
 data class HomeCatalogDefinition(
     val key: String,
@@ -34,6 +28,7 @@ data class HomeCatalogDefinition(
         if (showCatalogType) defaultTitle else catalogName
 }
 
+/** Tracks addon changes for collection/source refreshes, not for Home catalogue rows. */
 fun buildAddonCatalogRefreshSignature(addons: List<ManagedAddon>): List<String> =
     addons.enabledAddons().withoutBuiltInCatalogAddons().map { addon ->
         val signature = CatalogDescriptorSignature()
@@ -45,151 +40,85 @@ fun buildAddonCatalogRefreshSignature(addons: List<ManagedAddon>): List<String> 
         signature.value()
     }.sorted()
 
-fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
-    // Anime Kitsu rows live on the Anime tab and the built-in Live Sports rows only on the Sports tab.
-    addons.enabledAddons().withoutBuiltInCatalogAddons().filterNot { it.isAnimeKitsuAddon() }.mapNotNull { addon ->
-        val manifest = addon.manifest ?: return@mapNotNull null
-        addon to manifest
-    }.flatMap { (addon, manifest) ->
-        manifest.catalogs
-            .filter { catalog -> catalog.extra.none { it.isRequired } }
-            .map { catalog ->
-                HomeCatalogDefinition(
-                    key = "${manifest.id}:${catalog.type}:${catalog.id}",
-                    defaultTitle = runBlocking {
-                        getString(
-                            Res.string.home_catalog_default_title,
-                            catalog.name,
-                            localizedMediaTypeLabel(catalog.type),
-                        )
-                    },
-                    catalogName = catalog.name,
-                    addonName = addon.displayTitle,
-                    manifestUrl = addon.manifestUrl,
-                    type = catalog.type,
-                    catalogId = catalog.id,
-                    supportsPagination = catalog.supportsPagination(),
-                    descriptorSignature = buildHomeCatalogDescriptorSignature(addon, manifest, catalog),
-                )
-            }
-    }.distinctBy(HomeCatalogDefinition::key) + buildCinemetaExtraDefinitions(addons) + ServerCatalog.homeDefinitions()
+/** Home discovery uses a built-in catalogue; installed addons remain available to playback. */
+fun buildHomeCatalogDefinitions(_addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
+    buildNativeCatalogDefinitions() + ServerCatalog.homeDefinitions()
 
-private const val CINEMETA_MANIFEST_ID = "com.linvo.cinemeta"
+private const val NATIVE_CINEMETA_MANIFEST_URL = "https://v3-cinemeta.strem.io/manifest.json"
+private const val NATIVE_CATALOG_SIGNATURE = "native-cinemeta-v1"
 
-private val CINEMETA_HOME_GENRES = listOf("Action", "Comedy", "Horror", "Sci-Fi", "Animation", "Documentary", "Thriller", "Romance")
+private val NATIVE_HOME_GENRES = listOf(
+    "Action", "Comedy", "Horror", "Sci-Fi", "Animation", "Documentary", "Thriller", "Romance",
+)
 
-/**
- * Extra Home rows built from the genre and year extras of the Cinemeta addon (Cinemeta ids: top, imdbRating, year).
- * They are derived from the installed manifest at runtime, so existing installs get them without migration.
- */
-private fun buildCinemetaExtraDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
-    addons.enabledAddons().flatMap { addon ->
-        val manifest = addon.manifest ?: return@flatMap emptyList()
-        if (manifest.id != CINEMETA_MANIFEST_ID) return@flatMap emptyList()
-        val rows = mutableListOf<HomeCatalogDefinition>()
-        fun add(catalog: AddonCatalog, genre: String, title: String) {
-            val options = catalog.extra.firstOrNull { it.name == "genre" }?.options.orEmpty()
-            if (options.isNotEmpty() && genre !in options) return
-            rows += HomeCatalogDefinition(
-                key = "${manifest.id}:${catalog.type}:${catalog.id}:$genre",
-                defaultTitle = title,
-                catalogName = title,
-                addonName = addon.displayTitle,
-                manifestUrl = addon.manifestUrl,
-                type = catalog.type,
-                catalogId = catalog.id,
-                supportsPagination = catalog.supportsPagination(),
-                descriptorSignature = buildHomeCatalogDescriptorSignature(addon, manifest, catalog) + ":" + genre,
-                genre = genre,
-            )
-        }
-        val byKey = manifest.catalogs.associateBy { it.type + ":" + it.id }
-        byKey["movie:year"]?.let { add(it, "2026", "New Movies 2026") }
-        byKey["series:year"]?.let { add(it, "2026", "New Series 2026") }
-        byKey["movie:imdbRating"]?.let { add(it, "Drama", "Top Rated Drama Movies") }
-        byKey["series:imdbRating"]?.let { add(it, "Drama", "Top Rated Drama Series") }
-        CINEMETA_HOME_GENRES.forEach { genre ->
-            byKey["movie:top"]?.let { add(it, genre, "$genre Movies") }
-            byKey["series:top"]?.let { add(it, genre, "$genre Series") }
-        }
-        rows
+private fun buildNativeCatalogDefinitions(): List<HomeCatalogDefinition> = buildList {
+    add(nativeDefinition("movie", "top", "Popular Movies"))
+    add(nativeDefinition("series", "top", "Popular Series"))
+    NATIVE_HOME_GENRES.forEach { genre ->
+        add(nativeDefinition("movie", "top", "$genre Movies", genre))
+        add(nativeDefinition("series", "top", "$genre Series", genre))
     }
+}
 
-private fun buildHomeCatalogDescriptorSignature(
-    addon: ManagedAddon,
-    manifest: AddonManifest,
-    catalog: AddonCatalog,
-): String {
-    val signature = CatalogDescriptorSignature()
-    signature.addAddon(addon)
-    signature.addManifest(manifest)
-    signature.addCatalog(catalog)
-    return signature.value()
+private fun nativeDefinition(
+    type: String,
+    catalogId: String,
+    title: String,
+    genre: String? = null,
+): HomeCatalogDefinition {
+    val key = buildString {
+        append("native:cinemeta:")
+        append(type)
+        append(':')
+        append(catalogId)
+        genre?.let { append(':'); append(it.lowercase().replace(' ', '-')) }
+    }
+    return HomeCatalogDefinition(
+        key = key,
+        defaultTitle = title,
+        catalogName = title,
+        addonName = "KosiCinemaOS",
+        manifestUrl = NATIVE_CINEMETA_MANIFEST_URL,
+        type = type,
+        catalogId = catalogId,
+        supportsPagination = true,
+        descriptorSignature = "$NATIVE_CATALOG_SIGNATURE:$type:$catalogId:${genre.orEmpty()}",
+        genre = genre,
+    )
 }
 
 private class CatalogDescriptorSignature {
     private var hash = -3750763034362895579L
-
     fun add(value: String?) {
         val text = value.orEmpty()
         mix(text.length)
         text.forEach { character -> mix(character.code) }
     }
-
-    fun add(value: Boolean) {
-        mix(if (value) 1 else 0)
-    }
-
-    fun add(value: Int?) {
-        mix(value ?: Int.MIN_VALUE)
-    }
-
+    fun add(value: Boolean) { mix(if (value) 1 else 0) }
+    fun add(value: Int?) { mix(value ?: Int.MIN_VALUE) }
     fun addAddon(addon: ManagedAddon) {
-        add(addon.userSetName)
-        add(addon.enabled)
-        add(addon.isRefreshing)
-        add(addon.errorMessage)
-        add(addon.manifestUrl)
+        add(addon.userSetName); add(addon.enabled); add(addon.isRefreshing)
+        add(addon.errorMessage); add(addon.manifestUrl)
     }
-
     fun addManifest(manifest: AddonManifest) {
-        add(manifest.id)
-        add(manifest.name)
-        add(manifest.version)
-        add(manifest.description)
-        add(manifest.logoUrl)
-        add(manifest.transportUrl)
-        manifest.types.forEach(::add)
-        manifest.idPrefixes.forEach(::add)
+        add(manifest.id); add(manifest.name); add(manifest.version); add(manifest.description)
+        add(manifest.logoUrl); add(manifest.transportUrl)
+        manifest.types.forEach(::add); manifest.idPrefixes.forEach(::add)
         manifest.resources.forEach { resource ->
-            add(resource.name)
-            resource.types.forEach(::add)
-            resource.idPrefixes.forEach(::add)
+            add(resource.name); resource.types.forEach(::add); resource.idPrefixes.forEach(::add)
         }
-        add(manifest.behaviorHints.configurable)
-        add(manifest.behaviorHints.configurationRequired)
-        add(manifest.behaviorHints.adult)
-        add(manifest.behaviorHints.p2p)
+        add(manifest.behaviorHints.configurable); add(manifest.behaviorHints.configurationRequired)
+        add(manifest.behaviorHints.adult); add(manifest.behaviorHints.p2p)
     }
-
     fun addCatalog(catalog: AddonCatalog) {
-        add(catalog.type)
-        add(catalog.id)
-        add(catalog.name)
-        add(catalog.supportsPagination())
+        add(catalog.type); add(catalog.id); add(catalog.name)
+        add(catalog.extra.any { it.name.equals("skip", ignoreCase = true) })
         catalog.extra.forEach { extra ->
-            add(extra.name)
-            add(extra.isRequired)
-            extra.options.forEach(::add)
-            add(extra.optionsLimit)
+            add(extra.name); add(extra.isRequired); extra.options.forEach(::add); add(extra.optionsLimit)
         }
     }
-
     fun value(): String = hash.toULong().toString(16)
-
-    private fun mix(value: Int) {
-        hash = (hash xor value.toLong()) * 1099511628211L
-    }
+    private fun mix(value: Int) { hash = (hash xor value.toLong()) * 1099511628211L }
 }
 
 internal fun String.displayLabel(): String = localizedMediaTypeLabel(this)

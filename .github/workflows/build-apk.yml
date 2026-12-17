@@ -117,6 +117,7 @@ jobs:
               --tests '*TraktAuthRepositoryTest' \
               --tests '*StreamInfoParserTest' \
               --tests '*EpisodeRatingsAlignmentTest' \
+              --tests '*HomeCatalogDefinitionTest' \
               --tests '*TmdbMetadataServiceTest' \
               -Pnuvio.android.distribution=full \
               -Pnuvio.ios.distribution=appstore \

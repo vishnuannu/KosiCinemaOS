@@ -5,6 +5,7 @@ import com.nuvio.app.features.addons.AddonResource
 import com.nuvio.app.features.addons.ManagedAddon
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -63,5 +64,23 @@ class HomeCatalogDefinitionTest {
         assertNotEquals(pendingSignature, failedSignature)
         assertNotEquals(pendingSignature, loadedSignature)
         assertNotEquals(failedSignature, loadedSignature)
+    }
+
+    @Test
+    fun `home catalogue uses native discovery and hides installed addon rows`() {
+        val installedAddon = ManagedAddon(
+            manifestUrl = "https://addon.example/manifest.json",
+            isRefreshing = true,
+        )
+
+        val definitions = buildHomeCatalogDefinitions(listOf(installedAddon))
+
+        assertTrue(definitions.any { it.type == "movie" && it.catalogId == "top" })
+        assertTrue(definitions.any { it.type == "series" && it.catalogId == "top" })
+        assertTrue(definitions.all {
+            it.manifestUrl == "https://v3-cinemeta.strem.io/manifest.json" ||
+                it.serverConnectionId != null
+        })
+        assertFalse(definitions.any { it.addonName == "Addon" })
     }
 }
