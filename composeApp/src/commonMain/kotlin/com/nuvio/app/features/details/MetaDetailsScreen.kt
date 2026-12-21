@@ -49,6 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -83,6 +84,7 @@ import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
 import com.nuvio.app.core.i18n.localizedEpisodeTitle
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
+import com.nuvio.app.core.ui.DynamicArtworkThemeState
 import com.nuvio.app.core.ui.ArtworkBackdrop
 import com.nuvio.app.core.ui.LocalOnBackdrop
 import com.nuvio.app.core.ui.NuvioBackButton
@@ -1064,6 +1066,8 @@ fun MetaDetailsScreen(
                     val dominantColorEnabled = backgroundMode == MetaScreenBackgroundMode.DominantColor &&
                         deferredMetaWorkAllowed &&
                         !backdropUrl.isNullOrBlank()
+                    val artworkColorExtractionEnabled = backgroundMode != MetaScreenBackgroundMode.Normal &&
+                        deferredMetaWorkAllowed && !backdropUrl.isNullOrBlank()
                     var dominantBackdropPainter by remember(meta.id, backdropUrl) {
                         mutableStateOf<Painter?>(null)
                     }
@@ -1078,10 +1082,10 @@ fun MetaDetailsScreen(
                         defaultColor = colorScheme.background,
                         defaultOnColor = colorScheme.onBackground,
                     )
-                    LaunchedEffect(dominantColorEnabled, dominantBackdropImageBitmap, dominantBackdropPainter) {
+                    LaunchedEffect(artworkColorExtractionEnabled, dominantBackdropImageBitmap, dominantBackdropPainter) {
                         val imageBitmap = dominantBackdropImageBitmap
                         val painter = dominantBackdropPainter
-                        if (dominantColorEnabled) {
+                        if (artworkColorExtractionEnabled) {
                             when {
                                 imageBitmap != null -> runCatching {
                                     dominantImageBitmapColorState.updateFrom(imageBitmap)
@@ -1089,6 +1093,18 @@ fun MetaDetailsScreen(
                                 painter != null -> runCatching {
                                     dominantPainterColorState.updateFrom(painter)
                                 }
+                            }
+                        }
+                    }
+                    DisposableEffect(meta.id) {
+                        onDispose { DynamicArtworkThemeState.color = null }
+                    }
+                    LaunchedEffect(meta.id, artworkColorExtractionEnabled, dominantBackdropImageBitmap, dominantBackdropPainter) {
+                        if (artworkColorExtractionEnabled && (dominantBackdropImageBitmap != null || dominantBackdropPainter != null)) {
+                            DynamicArtworkThemeState.color = if (dominantBackdropImageBitmap != null) {
+                                dominantImageBitmapColorState.color
+                            } else {
+                                dominantPainterColorState.color
                             }
                         }
                     }
