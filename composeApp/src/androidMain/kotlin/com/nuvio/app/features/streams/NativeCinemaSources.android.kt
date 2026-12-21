@@ -4,6 +4,15 @@ import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.streams.cinema.CinemaHttp
 import com.nuvio.app.features.streams.cinema.CinemaScrapeRequest
 import com.nuvio.app.features.streams.cinema.CinemaScraper
+import com.nuvio.app.features.streams.cinema.Addon111477Scraper
+import com.nuvio.app.features.streams.cinema.PunkflixScraper
+import com.nuvio.app.features.streams.cinema.PurStreamScraper
+import com.nuvio.app.features.streams.cinema.MoveNerdsScraper
+import com.nuvio.app.features.streams.cinema.FourMoviesScraper
+import com.nuvio.app.features.streams.cinema.LmScriptScraper
+import com.nuvio.app.features.streams.cinema.AniZoneScraper
+import com.nuvio.app.features.streams.cinema.VidRockScraper
+import com.nuvio.app.features.streams.cinema.AnimeSaltScraper
 import com.nuvio.app.features.streams.cinema.DesiFlixScraper
 import com.nuvio.app.features.streams.cinema.FourKHdHubScraper
 import com.nuvio.app.features.streams.cinema.HdHub4uScraper
@@ -21,14 +30,17 @@ import com.nuvio.app.features.streams.cinema.WingScraper
 actual object NativeCinemaSources {
     private val http by lazy { CinemaHttp() }
 
-    /** Priority order: Movy > HdHub > Wing > MovieBox > Hindmoviez > 4KHDHub > VegaMovies > HDhub4u > Movies4u > MoviesDrive > NetMovie > DesiFlix > AnimeSalt > Torrentio. */
+    /** Priority order: Movy > HdHub > Wing > MovieBox > Hindmoviez > 4KHDHub > VegaMovies > HDhub4u > Movies4u > MoviesDrive > VidRock > Punkflix > PurStream > 111477 > MoveNerds > 4Movies > LMScript > NetMovie > DesiFlix > AnimeSalt > AniZone > Torrentio. */
     private val scrapers: List<CinemaScraper> by lazy {
         listOf(
             MovyScraper(http), HdHubScraper(http), MovieBoxScraper(http),
             HindmoviezScraper(http), FourKHdHubScraper(http), VegaMoviesScraper(http),
             HdHub4uScraper(http), Movies4uScraper(http), MoviesDriveScraper(http),
+            VidRockScraper(http), PunkflixScraper(http), PurStreamScraper(http), Addon111477Scraper(http),
+            MoveNerdsScraper(http), FourMoviesScraper(http), LmScriptScraper(http),
             NetMovieScraper(http),
             DesiFlixScraper(http),
+            AnimeSaltScraper(http), AniZoneScraper(http),
             TorrentioScraper(http),
         )
     }
@@ -55,5 +67,5 @@ actual object NativeCinemaSources {
         )
     }
 
-    actual suspend fun isAnimeTmdb(tmdbId: String): Boolean = http.isAnimeTmdb(tmdbId)
+    actual suspend fun isAnimeTmdb(tmdbId: String): Boolean = http.isAnimeTmdb(tmdbId, false)
 }
