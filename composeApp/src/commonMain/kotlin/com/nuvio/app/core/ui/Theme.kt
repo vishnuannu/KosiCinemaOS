@@ -6,6 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.material3.darkColorScheme
@@ -26,6 +29,10 @@ import nuvio.composeapp.generated.resources.jetbrains_sans_regular
 import nuvio.composeapp.generated.resources.jetbrains_sans_semibold
 import org.jetbrains.compose.resources.Font
 
+internal object DynamicArtworkThemeState {
+    var color by mutableStateOf<Color?>(null)
+}
+
 val LocalAppTheme = staticCompositionLocalOf { AppTheme.CINEMAOS }
 val LocalThemePalette = staticCompositionLocalOf { ThemeColors.CinemaOs }
 
@@ -42,8 +49,21 @@ val MaterialTheme.appTheme: AppTheme
 private fun contentColorFor(background: Color): Color =
     if (background.luminance() > 0.5f) Color(0xFF111111) else Color(0xFFF5F7F8)
 
-private fun buildColorScheme(palette: ThemeColorPalette, amoled: Boolean = false) =
-    if (palette.isLight) buildLightColorScheme(palette) else buildDarkColorScheme(palette, amoled)
+private fun blendArtwork(base: Color, artwork: Color): Color {
+    val amount = 0.52f
+    return Color(
+        red = base.red + (artwork.red - base.red) * amount,
+        green = base.green + (artwork.green - base.green) * amount,
+        blue = base.blue + (artwork.blue - base.blue) * amount,
+        alpha = base.alpha,
+    )
+}
+
+private fun buildColorScheme(
+    palette: ThemeColorPalette,
+    amoled: Boolean = false,
+    artworkColor: Color? = null,
+) = if (palette.isLight) buildLightColorScheme(palette) else buildDarkColorScheme(palette, amoled, artworkColor)
 
 private fun buildLightColorScheme(palette: ThemeColorPalette) = lightColorScheme(
     primary = palette.secondary,
@@ -63,14 +83,14 @@ private fun buildLightColorScheme(palette: ThemeColorPalette) = lightColorScheme
     onError = Color(0xFFFFFFFF),
 )
 
-private fun buildDarkColorScheme(palette: ThemeColorPalette, amoled: Boolean = false) = darkColorScheme(
+private fun buildDarkColorScheme(palette: ThemeColorPalette, amoled: Boolean = false, artworkColor: Color? = null) = darkColorScheme(
     primary = palette.secondary,
     onPrimary = palette.onSecondary,
     primaryContainer = palette.focusBackground,
     onPrimaryContainer = contentColorFor(palette.focusBackground),
     secondary = palette.secondaryVariant,
     onSecondary = palette.onSecondaryVariant,
-    background = if (amoled) Color.Black else palette.background,
+    background = artworkColor?.let { blendArtwork(if (amoled) Color.Black else palette.background, it) } ?: if (amoled) Color.Black else palette.background,
     onBackground = Color(0xFFF5F7F8),
     surface = palette.backgroundElevated,
     onSurface = Color(0xFFF5F7F8),
@@ -225,7 +245,8 @@ fun NuvioTheme(
     val palette = remember(appTheme, customThemeColors) {
         ThemeColors.getColorPalette(appTheme, customThemeColors)
     }
-    val colorScheme = buildColorScheme(palette, amoled = amoled)
+    val artworkColor = DynamicArtworkThemeState.color
+    val colorScheme = buildColorScheme(palette, amoled = amoled, artworkColor = artworkColor)
     val tokens = defaultNuvioThemeTokens(palette, amoled = amoled && !palette.isLight, colorScheme = colorScheme)
 
     val density = LocalDensity.current
