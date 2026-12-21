@@ -1099,7 +1099,7 @@ fun MetaDetailsScreen(
                     DisposableEffect(meta.id) {
                         onDispose { DynamicArtworkThemeState.color = null }
                     }
-                    LaunchedEffect(meta.id, artworkColorExtractionEnabled, dominantBackdropImageBitmap, dominantBackdropPainter) {
+                    LaunchedEffect(meta.id, artworkColorExtractionEnabled, dominantBackdropImageBitmap, dominantBackdropPainter, dominantImageBitmapColorState.color, dominantPainterColorState.color) {
                         if (artworkColorExtractionEnabled && (dominantBackdropImageBitmap != null || dominantBackdropPainter != null)) {
                             DynamicArtworkThemeState.color = if (dominantBackdropImageBitmap != null) {
                                 dominantImageBitmapColorState.color
