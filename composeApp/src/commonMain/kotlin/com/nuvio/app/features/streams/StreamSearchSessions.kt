@@ -285,7 +285,6 @@ private fun CoroutineScope.launchStreamSearchTasks(
     }
 
     if (targets.nativeProviders.isNotEmpty()) {
-        // Each result is reported as soon as it arrives so the best source can start while the rest still loads.
         launch {
             val tmdbId = runCatchingUnlessCancelled {
                 TmdbService.ensureTmdbId(
@@ -294,64 +293,100 @@ private fun CoroutineScope.launchStreamSearchTasks(
                 )
             }.getOrNull() ?: pluginContentId(targets.videoId, targets.season, targets.episode)
             val anime = if (tmdbId.all(Char::isDigit)) {
-                async { runCatchingUnlessCancelled { NativeCinemaSources.isAnimeTmdb(tmdbId) }.getOrDefault(false) }
+                async {
+                    runCatchingUnlessCancelled {
+                        NativeCinemaSources.isAnimeTmdb(tmdbId, targets.type)
+                    }.getOrDefault(false)
+                }
             } else {
                 null
             }
-            // Every built-in source runs at the same time (as on desktop). Run one after another, playback starting on
-            // the first good link cancelled the search before the later sources (4KHDHub, VegaMovies, ...) ever ran.
-            // Torrentio is the last resort: it runs only after every other built-in source finished with no links.
-            val (lastResort, regular) = targets.nativeProviders.partition { it.provider.id == TORRENTIO_NATIVE_ID }
+
+            // Query every original CinemaOS built-in provider. Limit active HTTP work, but
+            // do not stop after the first provider returns a link: the player's Sources panel
+            // must be able to show results from all providers.
+            val (lastResort, regular) = targets.nativeProviders.partition {
+                it.provider.id == TORRENTIO_NATIVE_ID
+            }
             val foundAny = java.util.concurrent.atomic.AtomicBoolean(false)
+            val firstRoundRemaining = java.util.concurrent.atomic.AtomicInteger(regular.size)
+            val firstRoundDone = kotlinx.coroutines.CompletableDeferred<Unit>()
+
+            suspend fun fetchLinks(target: NativeProviderTarget): List<com.nuvio.app.features.plugins.PluginRuntimeResult> =
+                withTimeoutOrNull(target.provider.budgetMs) {
+                    requestSlots.withPermit {
+                        NativeCinemaSources.fetch(
+                            providerId = target.provider.id,
+                            tmdbId = tmdbId,
+                            mediaType = targets.type,
+                            season = targets.season,
+                            episode = targets.episode,
+                        )
+                    }
+                }.orEmpty()
+
             suspend fun runNative(target: NativeProviderTarget) {
-                if (target.provider.id == TORRENTIO_NATIVE_ID && foundAny.get()) {
-                    onCompletion(StreamLoadCompletion.PluginScraper(addonId = target.addonId, streams = emptyList(), error = null))
+                if (anime?.await() == true && target.provider.id != "cinemaos-animesalt") {
+                    if (firstRoundRemaining.decrementAndGet() == 0) firstRoundDone.complete(Unit)
+                    onCompletion(
+                        StreamLoadCompletion.PluginScraper(
+                            addonId = target.addonId,
+                            streams = emptyList(),
+                            error = null,
+                        ),
+                    )
                     return
                 }
-                val results = runCatchingUnlessCancelled {
-                    withTimeoutOrNull(target.provider.budgetMs) {
-                        requestSlots.withPermit {
-                            NativeCinemaSources.fetch(
-                                providerId = target.provider.id,
-                                tmdbId = tmdbId,
-                                mediaType = targets.type,
-                                season = targets.season,
-                                episode = targets.episode,
-                            )
-                        }
+
+                val firstResults = try {
+                    runCatchingUnlessCancelled { fetchLinks(target) }.getOrElse { error ->
+                        log.w(error) { "Native source failed: ${target.addonName}" }
+                        emptyList()
                     }
-                }.getOrElse { error ->
-                    log.w(error) { "Native source failed: ${target.addonName}" }
-                    null
-                }.orEmpty()
+                } finally {
+                    if (target.provider.id != TORRENTIO_NATIVE_ID &&
+                        firstRoundRemaining.decrementAndGet() == 0
+                    ) {
+                        firstRoundDone.complete(Unit)
+                    }
+                }
+
+                // Some source hosts only respond on a subsequent request. Retry empty providers
+                // once after the first pass has completed, while preserving the provider timeout.
+                val results = if (firstResults.isNotEmpty() || target.provider.id == TORRENTIO_NATIVE_ID) {
+                    firstResults
+                } else {
+                    firstRoundDone.await()
+                    runCatchingUnlessCancelled { fetchLinks(target) }.getOrElse { error ->
+                        log.w(error) { "Native source retry failed: ${target.addonName}" }
+                        emptyList()
+                    }
+                }
+
                 log.i { "Native source ${target.addonName}: ${results.size} links" }
-                // Anime titles belong to the anime plugins (the native AnimeSalt source is the anime exception).
-                val dropped = results.isNotEmpty() && anime?.await() == true &&
-                    target.provider.id != "cinemaos-animesalt"
-                if (results.isNotEmpty() && !dropped) foundAny.set(true)
+                if (results.isNotEmpty()) foundAny.set(true)
                 onCompletion(
                     StreamLoadCompletion.PluginScraper(
                         addonId = target.addonId,
-                        streams = if (dropped) {
-                            emptyList()
-                        } else {
-                            results.map { result ->
-                                result.toNativeStreamItem(target.addonName, target.addonId)
-                            }
+                        streams = results.map { result ->
+                            result.toNativeStreamItem(target.addonName, target.addonId)
                         },
                         error = null,
                     ),
                 )
             }
-            // Fast-start strategy: query a small first wave concurrently. Only contact
-            // the next wave when the current wave returned no usable links. When auto-play
-            // starts, the shared search is cancelled and later providers are never contacted.
-            val firstWaveSize = 4
-            for (wave in regular.chunked(firstWaveSize)) {
-                wave.map { target -> launch { runNative(target) } }.joinAll()
-                if (foundAny.get()) break
+
+            regular.map { target -> launch { runNative(target) } }.joinAll()
+            lastResort.forEach { target ->
+                if (!foundAny.get()) runNative(target)
+                else onCompletion(
+                    StreamLoadCompletion.PluginScraper(
+                        addonId = target.addonId,
+                        streams = emptyList(),
+                        error = null,
+                    ),
+                )
             }
-            lastResort.forEach { target -> runNative(target) }
         }
     }
 
