@@ -109,7 +109,22 @@ object SourceLanguage {
     }
 
     fun of(stream: StreamItem): SourceLanguageInfo =
-        parse(listOfNotNull(stream.name, stream.title, stream.description, stream.behaviorHints.filename).joinToString(" "))
+        parse(
+            listOfNotNull(
+                stream.name,
+                stream.title,
+                stream.description,
+                stream.sourceName,
+                stream.behaviorHints.filename,
+                stream.clientResolve?.filename,
+                stream.clientResolve?.title,
+                stream.clientResolve?.torrentName,
+                stream.clientResolve?.stream?.raw?.torrentName,
+                stream.clientResolve?.stream?.raw?.parsed?.languages?.joinToString(" "),
+                stream.clientResolve?.stream?.raw?.parsed?.audio?.joinToString(" "),
+                stream.badges.joinToString(" ") { it.name },
+            ).joinToString(" "),
+        )
 
     /**
      * 2 = the stream carries the preferred audio language, 1 = language unknown (neutral),
