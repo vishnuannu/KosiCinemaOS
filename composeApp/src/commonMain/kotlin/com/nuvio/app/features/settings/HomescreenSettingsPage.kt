@@ -81,6 +81,7 @@ internal fun LazyListScope.homescreenSettingsContent(
 ) {
     val selectedHeroSourceCount = items.count { it.heroSourceEnabled }
     val enabledCatalogCount = items.count { it.enabled }
+    val catalogOnlyItems = items.filter { !it.isCollection }
     item {
         HomescreenSummaryCard(
             isTablet = isTablet,
