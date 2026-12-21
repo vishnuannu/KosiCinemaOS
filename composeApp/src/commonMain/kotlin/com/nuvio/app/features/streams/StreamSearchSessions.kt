@@ -314,15 +314,13 @@ private fun CoroutineScope.launchStreamSearchTasks(
 
             suspend fun fetchLinks(target: NativeProviderTarget): List<com.nuvio.app.features.plugins.PluginRuntimeResult> =
                 withTimeoutOrNull(target.provider.budgetMs) {
-                    requestSlots.withPermit {
-                        NativeCinemaSources.fetch(
-                            providerId = target.provider.id,
-                            tmdbId = tmdbId,
-                            mediaType = targets.type,
-                            season = targets.season,
-                            episode = targets.episode,
-                        )
-                    }
+                    NativeCinemaSources.fetch(
+                        providerId = target.provider.id,
+                        tmdbId = tmdbId,
+                        mediaType = targets.type,
+                        season = targets.season,
+                        episode = targets.episode,
+                    )
                 }.orEmpty()
 
             suspend fun runNative(target: NativeProviderTarget) {
