@@ -6,9 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.material3.darkColorScheme
@@ -29,10 +26,6 @@ import nuvio.composeapp.generated.resources.jetbrains_sans_regular
 import nuvio.composeapp.generated.resources.jetbrains_sans_semibold
 import org.jetbrains.compose.resources.Font
 
-internal object DynamicArtworkThemeState {
-    var color by mutableStateOf<Color?>(null)
-}
-
 val LocalAppTheme = staticCompositionLocalOf { AppTheme.CINEMAOS }
 val LocalThemePalette = staticCompositionLocalOf { ThemeColors.CinemaOs }
 
@@ -49,23 +42,10 @@ val MaterialTheme.appTheme: AppTheme
 private fun contentColorFor(background: Color): Color =
     if (background.luminance() > 0.5f) Color(0xFF111111) else Color(0xFFF5F7F8)
 
-private fun blendArtwork(base: Color, artwork: Color): Color {
-    val amount = 0.52f
-    return Color(
-        red = base.red + (artwork.red - base.red) * amount,
-        green = base.green + (artwork.green - base.green) * amount,
-        blue = base.blue + (artwork.blue - base.blue) * amount,
-        alpha = base.alpha,
-    )
-}
+private fun buildColorScheme(palette: ThemeColorPalette, amoled: Boolean = false) =
+    if (palette.isLight) buildLightColorScheme(palette) else buildDarkColorScheme(palette, amoled)
 
-private fun buildColorScheme(
-    palette: ThemeColorPalette,
-    amoled: Boolean = false,
-    artworkColor: Color? = null,
-) = if (palette.isLight) buildLightColorScheme(palette, artworkColor) else buildDarkColorScheme(palette, amoled, artworkColor)
-
-private fun buildLightColorScheme(palette: ThemeColorPalette, artworkColor: Color? = null) = lightColorScheme(
+private fun buildLightColorScheme(palette: ThemeColorPalette) = lightColorScheme(
     primary = palette.secondary,
     onPrimary = palette.onSecondary,
     primaryContainer = palette.focusBackground,
@@ -76,25 +56,25 @@ private fun buildLightColorScheme(palette: ThemeColorPalette, artworkColor: Colo
     onBackground = Color(0xFF111114),
     surface = palette.backgroundElevated,
     onSurface = Color(0xFF111114),
-    surfaceVariant = artworkColor?.let { blendArtwork(palette.backgroundCard, it) } ?: palette.backgroundCard,
+    surfaceVariant = palette.backgroundCard,
     onSurfaceVariant = Color(0xFF52525B),
     outline = Color(0xFFD4D4D8),
     error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
 )
 
-private fun buildDarkColorScheme(palette: ThemeColorPalette, amoled: Boolean = false, artworkColor: Color? = null) = darkColorScheme(
-    primary = artworkColor ?: palette.secondary,
-    onPrimary = artworkColor?.let(::contentColorFor) ?: palette.onSecondary,
-    primaryContainer = artworkColor ?: palette.focusBackground,
-    onPrimaryContainer = artworkColor?.let(::contentColorFor) ?: contentColorFor(palette.focusBackground),
-    secondary = artworkColor ?: palette.secondaryVariant,
+private fun buildDarkColorScheme(palette: ThemeColorPalette, amoled: Boolean = false) = darkColorScheme(
+    primary = palette.secondary,
+    onPrimary = palette.onSecondary,
+    primaryContainer = palette.focusBackground,
+    onPrimaryContainer = contentColorFor(palette.focusBackground),
+    secondary = palette.secondaryVariant,
     onSecondary = palette.onSecondaryVariant,
-    background = artworkColor?.let { blendArtwork(if (amoled) Color.Black else palette.background, it) } ?: if (amoled) Color.Black else palette.background,
+    background = if (amoled) Color.Black else palette.background,
     onBackground = Color(0xFFF5F7F8),
-    surface = artworkColor?.let { blendArtwork(palette.backgroundElevated, it) } ?: palette.backgroundElevated,
+    surface = palette.backgroundElevated,
     onSurface = Color(0xFFF5F7F8),
-    surfaceVariant = artworkColor?.let { blendArtwork(palette.backgroundCard, it) } ?: palette.backgroundCard,
+    surfaceVariant = palette.backgroundCard,
     onSurfaceVariant = Color(0xFF969CA3),
     outline = Color(0xFF252A2A),
     error = Color(0xFFE36A8A),
@@ -245,8 +225,7 @@ fun NuvioTheme(
     val palette = remember(appTheme, customThemeColors) {
         ThemeColors.getColorPalette(appTheme, customThemeColors)
     }
-    val artworkColor = DynamicArtworkThemeState.color
-    val colorScheme = buildColorScheme(palette, amoled = amoled, artworkColor = artworkColor)
+    val colorScheme = buildColorScheme(palette, amoled = amoled)
     val tokens = defaultNuvioThemeTokens(palette, amoled = amoled && !palette.isLight, colorScheme = colorScheme)
 
     val density = LocalDensity.current
