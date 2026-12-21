@@ -32,7 +32,7 @@ internal fun StreamsUiState.withLanguageFilter(code: String?): StreamsUiState {
     )
 }
 
-/** Chips "All languages" + one per audio language found in the loaded sources. Hidden with fewer than two languages. */
+/** Chips "All languages" + each detected audio language. Keep the row visible even for one language. */
 @Composable
 internal fun SourceLanguageFilterRow(
     uiState: StreamsUiState,
@@ -45,7 +45,7 @@ internal fun SourceLanguageFilterRow(
     LaunchedEffect(codes, selected) {
         if (selected != null && selected !in codes) onSelected(null)
     }
-    if (codes.size < 2) return
+    if (codes.isEmpty()) return
     Row(
         modifier = modifier
             .fillMaxWidth()
