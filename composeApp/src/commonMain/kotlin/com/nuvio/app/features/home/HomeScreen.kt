@@ -1089,9 +1089,9 @@ fun HomeScreen(
                                 showImdbRating = homeHeroState.showImdbRating,
                                 showMdbListRatings = homeHeroState.showMdbListRatings,
                                 onItemClick = onPosterClick,
-                                onDominantColorChanged = {
-                                    homeBackdropColor = it
-                                    DynamicArtworkThemeState.color = it
+                                onDominantColorChanged = { blendedBackdropColor, extractedArtworkColor ->
+                                    homeBackdropColor = blendedBackdropColor
+                                    DynamicArtworkThemeState.color = extractedArtworkColor
                                 },
                             )
 
