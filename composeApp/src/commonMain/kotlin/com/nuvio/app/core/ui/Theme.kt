@@ -84,15 +84,15 @@ private fun buildLightColorScheme(palette: ThemeColorPalette) = lightColorScheme
 )
 
 private fun buildDarkColorScheme(palette: ThemeColorPalette, amoled: Boolean = false, artworkColor: Color? = null) = darkColorScheme(
-    primary = palette.secondary,
-    onPrimary = palette.onSecondary,
-    primaryContainer = palette.focusBackground,
-    onPrimaryContainer = contentColorFor(palette.focusBackground),
-    secondary = palette.secondaryVariant,
+    primary = artworkColor ?: palette.secondary,
+    onPrimary = artworkColor?.let(::contentColorFor) ?: palette.onSecondary,
+    primaryContainer = artworkColor ?: palette.focusBackground,
+    onPrimaryContainer = artworkColor?.let(::contentColorFor) ?: contentColorFor(palette.focusBackground),
+    secondary = artworkColor ?: palette.secondaryVariant,
     onSecondary = palette.onSecondaryVariant,
     background = artworkColor?.let { blendArtwork(if (amoled) Color.Black else palette.background, it) } ?: if (amoled) Color.Black else palette.background,
     onBackground = Color(0xFFF5F7F8),
-    surface = palette.backgroundElevated,
+    surface = artworkColor?.let { blendArtwork(palette.backgroundElevated, it) } ?: palette.backgroundElevated,
     onSurface = Color(0xFFF5F7F8),
     surfaceVariant = palette.backgroundCard,
     onSurfaceVariant = Color(0xFF969CA3),
