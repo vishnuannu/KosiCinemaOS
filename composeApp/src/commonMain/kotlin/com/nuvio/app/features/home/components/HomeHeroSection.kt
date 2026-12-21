@@ -249,7 +249,7 @@ fun HomeHeroSection(
             label = "home_dominant_backdrop_color",
         )
         LaunchedEffect(homeBackdropColor) {
-            onDominantColorChanged?.invoke(homeBackdropColor)
+            onDominantColorChanged?.invoke(homeDominantColorState.color)
         }
 
         Box(
