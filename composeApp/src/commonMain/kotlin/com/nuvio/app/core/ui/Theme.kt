@@ -63,9 +63,9 @@ private fun buildColorScheme(
     palette: ThemeColorPalette,
     amoled: Boolean = false,
     artworkColor: Color? = null,
-) = if (palette.isLight) buildLightColorScheme(palette) else buildDarkColorScheme(palette, amoled, artworkColor)
+) = if (palette.isLight) buildLightColorScheme(palette, artworkColor) else buildDarkColorScheme(palette, amoled, artworkColor)
 
-private fun buildLightColorScheme(palette: ThemeColorPalette) = lightColorScheme(
+private fun buildLightColorScheme(palette: ThemeColorPalette, artworkColor: Color? = null) = lightColorScheme(
     primary = palette.secondary,
     onPrimary = palette.onSecondary,
     primaryContainer = palette.focusBackground,
