@@ -181,6 +181,19 @@ internal fun LazyListScope.homescreenSettingsContent(
                     )
                 },
             ) {
+                val addonCatalogsEnabled = catalogOnlyItems.any { it.enabled }
+                if (catalogOnlyItems.isNotEmpty()) {
+                    SettingsGroup(isTablet = isTablet) {
+                        SettingsSwitchRow(
+                            title = "Show add-on catalogues",
+                            description = "Turn off to hide all add-on catalogue rows from Home. Add-ons and playback sources remain installed.",
+                            checked = addonCatalogsEnabled,
+                            isTablet = isTablet,
+                            onCheckedChange = HomeCatalogSettingsRepository::setAllAddonCatalogsEnabled,
+                        )
+                    }
+                }
+
                 val hapticFeedback = LocalHapticFeedback.current
                 val pinToMoveToast = stringResource(Res.string.settings_homescreen_pin_to_move_toast)
 
