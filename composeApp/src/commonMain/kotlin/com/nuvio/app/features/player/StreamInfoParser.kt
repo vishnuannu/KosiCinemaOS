@@ -216,7 +216,20 @@ internal fun parseStreamInfo(texts: List<String?>, videoSizeBytes: Long? = null)
 }
 
 internal fun StreamItem.parsedInfo(): ParsedStreamInfo = parseStreamInfo(
-    texts = listOf(name, title, description, behaviorHints.filename ?: clientResolve?.filename),
+    texts = listOf(
+        name,
+        title,
+        description,
+        sourceName,
+        behaviorHints.filename,
+        clientResolve?.filename,
+        clientResolve?.title,
+        clientResolve?.torrentName,
+        clientResolve?.stream?.raw?.torrentName,
+        clientResolve?.stream?.raw?.parsed?.languages?.joinToString(" "),
+        clientResolve?.stream?.raw?.parsed?.audio?.joinToString(" "),
+        badges.joinToString(" ") { it.name },
+    ),
     videoSizeBytes = behaviorHints.videoSize,
 )
 
