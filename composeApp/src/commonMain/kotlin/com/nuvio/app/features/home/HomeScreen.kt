@@ -30,6 +30,7 @@ import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
+import com.nuvio.app.core.ui.DynamicArtworkThemeState
 import com.nuvio.app.core.ui.LocalNuvioBottomNavigationOverlayPadding
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
@@ -1088,7 +1089,10 @@ fun HomeScreen(
                                 showImdbRating = homeHeroState.showImdbRating,
                                 showMdbListRatings = homeHeroState.showMdbListRatings,
                                 onItemClick = onPosterClick,
-                                onDominantColorChanged = { homeBackdropColor = it },
+                                onDominantColorChanged = {
+                                    homeBackdropColor = it
+                                    DynamicArtworkThemeState.color = it
+                                },
                             )
 
                             else -> HomeHeroReservedSpace(
