@@ -65,10 +65,10 @@ actual object AddonStorage {
             .toMap()
 
     actual fun loadDefaultsSeeded(profileId: Int): Boolean =
-        preferences?.getBoolean("addon_defaults_seeded_v1_$profileId", false) ?: true
+        preferences?.getBoolean("addon_defaults_seeded_v2_$profileId", false) ?: true
 
     actual fun saveDefaultsSeeded(profileId: Int, seeded: Boolean) {
-        preferences?.edit()?.putBoolean("addon_defaults_seeded_v1_$profileId", seeded)?.apply()
+        preferences?.edit()?.putBoolean("addon_defaults_seeded_v2_$profileId", seeded)?.apply()
     }
 
     actual fun saveAddonEnabledStates(profileId: Int, states: Map<String, Boolean>) {
