@@ -240,6 +240,27 @@ object HomeCatalogSettingsRepository {
         }
     }
 
+    fun setAllAddonCatalogsEnabled(enabled: Boolean) {
+        ensureLoaded()
+        val catalogKeys = definitions.map(HomeCatalogDefinition::key)
+        if (catalogKeys.isEmpty()) return
+        val updated = preferences.toMutableMap()
+        var changed = false
+        catalogKeys.forEach { key ->
+            val current = updated[key] ?: defaultPreferenceForMissingKey(key) ?: return@forEach
+            if (current.enabled != enabled) {
+                updated[key] = current.copy(enabled = enabled)
+                changed = true
+            }
+        }
+        if (!changed) return
+        preferences = updated.toMap()
+        publish()
+        persist()
+        HomeRepository.applyCurrentSettings()
+        HomeCatalogSettingsSyncService.triggerPush()
+    }
+
     fun setCustomTitle(key: String, title: String) {
         updatePreference(key) { preference ->
             preference.copy(customTitle = title)
