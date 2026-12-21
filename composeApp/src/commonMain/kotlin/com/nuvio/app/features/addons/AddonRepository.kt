@@ -6,8 +6,6 @@ import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.core.sync.putSyncOriginClientId
 import com.nuvio.app.features.profiles.ProfileRepository
-import com.nuvio.app.features.sports.SportsAddon
-import com.nuvio.app.features.sports.withSportsBrandingRemoved
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
@@ -58,11 +56,7 @@ private data class AddonPushItem(
 private const val ADDON_PUSH_DEBOUNCE_MS = 500L
 
 /** Addons the CinemaOS TV app ships with: catalogs/meta (Cinemeta), subtitles, and anime catalogs (Kitsu). */
-internal val CINEMAOS_DEFAULT_ADDON_URLS = listOf(
-    "https://v3-cinemeta.strem.io/manifest.json",
-    "https://opensubtitles-v3.strem.io/manifest.json",
-    "https://anime-kitsu.strem.fun/manifest.json",
-)
+internal val CINEMAOS_DEFAULT_ADDON_URLS = emptyList<String>()
 
 internal fun shouldPushAddonsToServer(authState: AuthState): Boolean =
     authState is AuthState.Authenticated && !authState.isAnonymous
@@ -86,15 +80,14 @@ object AddonRepository {
         currentProfileId = effectiveProfileId
         log.d { "initialize() — loading local addons for profile $currentProfileId" }
 
+        val addonMigrationNeeded = !AddonStorage.loadDefaultsSeeded(currentProfileId)
         var storedUrls = dedupeManifestUrls(AddonStorage.loadInstalledAddonUrls(currentProfileId))
             .filterNot(::isBuiltInAddonUrl)
         val enabledByUrl = loadLocalEnabledStates().toMutableMap()
-        if (!AddonStorage.loadDefaultsSeeded(currentProfileId)) {
-            val missing = CINEMAOS_DEFAULT_ADDON_URLS
-                .map(::ensureManifestSuffix)
-                .filter { it !in storedUrls }
-            storedUrls = storedUrls + missing
-            missing.forEach { enabledByUrl[it] = true }
+        if (addonMigrationNeeded) {
+            // Start with a clean slate: old preloaded/user add-ons are removed. Manual URL installation remains available.
+            storedUrls = emptyList()
+            enabledByUrl.clear()
             AddonStorage.saveInstalledAddonUrls(currentProfileId, storedUrls)
             AddonStorage.saveAddonEnabledStates(currentProfileId, enabledByUrl)
             AddonStorage.saveDefaultsSeeded(currentProfileId, true)
@@ -119,6 +112,10 @@ object AddonRepository {
             if (addon?.enabled == true && (existing == null || (addon.manifest == null && !addon.isRefreshing))) {
                 refreshAddon(manifestUrl)
             }
+        }
+        if (addonMigrationNeeded) {
+            // Clear the previous account-synced add-on list as well as the local list.
+            pushToServer()
         }
     }
 
@@ -570,7 +567,7 @@ private fun ManagedAddon?.toPendingAddon(
     }
 
 /** Built-in addon manifest URLs: always installed, never persisted locally or synced to the account. */
-private val BUILT_IN_ADDON_URLS = listOf(SportsAddon.MANIFEST_URL)
+private val BUILT_IN_ADDON_URLS = emptyList<String>()
 
 private fun isBuiltInAddonUrl(url: String): Boolean =
     BUILT_IN_ADDON_URLS.any { it.equals(url, ignoreCase = true) }
