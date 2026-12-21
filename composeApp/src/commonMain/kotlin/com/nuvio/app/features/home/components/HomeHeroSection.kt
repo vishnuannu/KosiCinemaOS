@@ -132,7 +132,7 @@ fun HomeHeroSection(
     showImdbRating: Boolean = true,
     showMdbListRatings: Boolean = false,
     onItemClick: ((MetaPreview) -> Unit)? = null,
-    onDominantColorChanged: ((Color) -> Unit)? = null,
+    onDominantColorChanged: ((Color, Color) -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
 
@@ -249,7 +249,7 @@ fun HomeHeroSection(
             label = "home_dominant_backdrop_color",
         )
         LaunchedEffect(homeBackdropColor) {
-            onDominantColorChanged?.invoke(homeDominantColorState.color)
+            onDominantColorChanged?.invoke(homeBackdropColor, homeDominantColorState.color)
         }
 
         Box(
