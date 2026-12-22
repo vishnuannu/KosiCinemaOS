@@ -353,7 +353,7 @@ object FolderDetailRepository {
                         genre = currentTab.genre,
                         skip = requestedSkip.takeIf { it > 0 },
                     )
-                }.withUnreleasedFilter()
+                }.withUnreleasedFilter().withFolderCategoryFilter(current.folder?.title)
             }.onSuccess { page ->
                 val posterPattern = com.nuvio.app.core.poster.CustomPosterUrlRepository.let { repo ->
                     repo.ensureLoaded()
@@ -485,6 +485,19 @@ private fun Boolean?.orFalse(): Boolean = this == true
 private fun CatalogPage.withUnreleasedFilter(): CatalogPage {
     if (!HomeCatalogSettingsRepository.snapshot().hideUnreleasedContent) return this
     val filteredItems = items.filterReleasedItems(CurrentDateProvider.todayIsoDate())
+    return if (filteredItems.size == items.size) this else copy(items = filteredItems)
+}
+
+/** Keep the Chinese Historical collection from mixing in modern romance titles. */
+internal fun CatalogPage.withFolderCategoryFilter(folderTitle: String?): CatalogPage {
+    val normalizedTitle = folderTitle.orEmpty().lowercase()
+    if (!normalizedTitle.contains("chinese") || !normalizedTitle.contains("historical")) return this
+    val filteredItems = items.filter { item ->
+        item.genres.any { genre ->
+            genre.equals("history", ignoreCase = true) ||
+                genre.equals("historical", ignoreCase = true)
+        }
+    }
     return if (filteredItems.size == items.size) this else copy(items = filteredItems)
 }
 
