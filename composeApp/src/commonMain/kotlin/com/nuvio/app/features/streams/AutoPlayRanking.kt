@@ -184,8 +184,10 @@ internal object AutoPlayRanking {
             if (matching.size < streams.size) return rank(matching, isSeries, preferredLanguage, qualityPriority)
         }
         if (streams.none { providerRank(it.addonName) > 0 }) return streams
-        val light = deprioritiseHeavy(streams, isSeries)
-        val heavy = streams.filterNot { it in light }
+        // An explicit quality preference must be honoured exactly; the previous bitrate heuristic
+        // could otherwise push a selected 2160p source behind 720p or 480p links.
+        val light = streams
+        val heavy = emptyList<StreamItem>()
         val caps = DeviceVideoCapabilities.caps()
         val ranked = light.mapIndexed { i, s -> Ranked(s, i, SourceLanguage.of(s)) }
         val hasMovieBoxOriginal = ranked.any {
