@@ -97,34 +97,18 @@ private fun CollectionFolderCard(
     animateGifs: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
+    // Home collection tiles stay compact regardless of the saved poster shape.
+    // This keeps country collections aligned with the compact provider shelf.
     val posterCardStyle = rememberPosterCardStyleUiState()
-    // Folder tile shape is an explicit per-folder setting. Do not let the global
-    // catalog landscape preference override it; otherwise Poster folders render wide.
-    val shape = folder.posterShape
-    val cardWidth: Dp
-    val aspectRatio: Float
-
-    when (shape) {
-        PosterShape.Poster -> {
-            cardWidth = posterCardStyle.widthDp.dp
-            aspectRatio = 0.675f
-        }
-        PosterShape.Landscape -> {
-            cardWidth = landscapePosterWidth(posterCardStyle.widthDp)
-            aspectRatio = PosterLandscapeAspectRatio
-        }
-        PosterShape.Square -> {
-            cardWidth = posterCardStyle.widthDp.dp
-            aspectRatio = 1f
-        }
-    }
+    val cardWidth: Dp = 148.dp
+    val aspectRatio = 1.12f
+    val countryFlag = collectionFolderCountryFlag(folder)
 
     Column(
         modifier = modifier.width(cardWidth),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val shapeCorner = RoundedCornerShape(posterCardStyle.cornerRadiusDp.dp)
-        val imageUrl = collectionFolderCardImageUrl(folder)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -145,33 +129,11 @@ private fun CollectionFolderCard(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                when {
-                    !imageUrl.isNullOrBlank() -> {
-                        CollectionCardRemoteImage(
-                            imageUrl = imageUrl,
-                            contentDescription = folder.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                            animateIfPossible = animateGifs &&
-                                isAnimatedCollectionFolderImage(folder, imageUrl) &&
-                                LocalScreenActive.current,
-                        )
-                    }
-                    !folder.coverEmoji.isNullOrBlank() -> {
-                        Text(
-                            text = folder.coverEmoji,
-                            fontSize = 36.sp,
-                        )
-                    }
-                    else -> {
-                        Text(
-                            text = folder.title.take(2).uppercase(),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
+                Text(
+                    text = countryFlag,
+                    fontSize = 54.sp,
+                    textAlign = TextAlign.Center,
+                )
 
                 if (onClick != null) {
                     Box(
@@ -195,22 +157,18 @@ private fun CollectionFolderCard(
     }
 }
 
-private fun collectionFolderCardImageUrl(folder: CollectionFolder): String? {
-    return if (folder.mobileFocusGifEnabled) {
-        firstNonBlank(folder.focusGifUrl, folder.coverImageUrl)
-    } else {
-        firstNonBlank(folder.coverImageUrl)
+private fun collectionFolderCountryFlag(folder: CollectionFolder): String {
+    val configured = folder.coverEmoji?.trim().orEmpty()
+    if (configured.isNotBlank()) return configured
+
+    val identity = "${folder.title} ${folder.id}".lowercase()
+    return when {
+        "c-drama" in identity || "chinese" in identity || "china" in identity -> "🇨🇳"
+        "k-drama" in identity || "korean" in identity || "korea" in identity -> "🇰🇷"
+        "j-drama" in identity || "japanese" in identity || "japan" in identity -> "🇯🇵"
+        "thai" in identity || "t-drama" in identity -> "🇹🇭"
+        "turkish" in identity || "turkey" in identity -> "🇹🇷"
+        "indian" in identity || "india" in identity || "hindi" in identity -> "🇮🇳"
+        else -> "🎬"
     }
-}
-
-private fun firstNonBlank(vararg candidates: String?): String? {
-    return candidates.firstOrNull { !it.isNullOrBlank() }?.trim()
-}
-
-private fun isAnimatedCollectionFolderImage(
-    folder: CollectionFolder,
-    imageUrl: String,
-): Boolean {
-    val gifUrl = firstNonBlank(folder.focusGifUrl) ?: return false
-    return folder.mobileFocusGifEnabled && imageUrl == gifUrl
 }
