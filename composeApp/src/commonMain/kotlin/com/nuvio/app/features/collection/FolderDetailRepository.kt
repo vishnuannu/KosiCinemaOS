@@ -331,6 +331,7 @@ object FolderDetailRepository {
             }
         }
 
+        val folderTitle = _uiState.value.folder?.title
         loadJobs.remove(index)?.cancel()
         val job = scope.launch {
             runCatching {
@@ -353,7 +354,7 @@ object FolderDetailRepository {
                         genre = currentTab.genre,
                         skip = requestedSkip.takeIf { it > 0 },
                     )
-                }.withUnreleasedFilter().withFolderCategoryFilter(current.folder?.title)
+                }.withUnreleasedFilter().withFolderCategoryFilter(folderTitle)
             }.onSuccess { page ->
                 val posterPattern = com.nuvio.app.core.poster.CustomPosterUrlRepository.let { repo ->
                     repo.ensureLoaded()
