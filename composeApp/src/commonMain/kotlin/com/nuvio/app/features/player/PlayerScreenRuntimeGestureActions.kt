@@ -282,7 +282,7 @@ internal fun PlayerScreenRuntime.cycleResizeMode() {
 
 internal fun PlayerScreenRuntime.cyclePlaybackSpeed() {
     if (partyBlocksControl() || isLivePlayback) return
-    val speeds = listOf(0.5f, 0.75f, 0.85f, 1f, 1.25f, 1.5f, 2f)
+    val speeds = listOf(0.5f, 0.75f, 0.85f, 1f, 1.25f, 1.5f, 1.75f, 2f)
     val current = playbackSnapshot.playbackSpeed
     val next = speeds.firstOrNull { it > current + 0.01f } ?: speeds.first()
     partyRateNudge = null
