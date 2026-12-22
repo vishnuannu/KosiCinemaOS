@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Forward10
@@ -120,6 +121,7 @@ internal fun CinemaosPlayerControls(
     val tokens = MaterialTheme.nuvio
     val typeScale = MaterialTheme.nuvioTypeScale
     val foreground = tokens.colors.playerControlsForeground
+    val enterPictureInPicture = rememberEnterPlayerPictureInPicture()
     var volumeLevel by remember { mutableStateOf<PlayerAudioLevel?>(gestureController?.currentVolume()) }
     var lastVolume by remember { mutableStateOf(0.5f) }
 
@@ -296,17 +298,7 @@ internal fun CinemaosPlayerControls(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // Live streams cannot seek: only play and pause stay in the center.
-                        if (!isLive) {
-                            CinemaosCenterButton(
-                                description = stringResource(Res.string.compose_player_seek_back_10),
-                                onClick = { onInteraction(); onSeekBack() },
-                                buttonSize = seekIconSize + 20.dp,
-                                icon = Icons.Rounded.Replay10,
-                                iconSize = seekIconSize,
-                                tint = foreground,
-                            )
-                        }
-                        if (awaitingFirstFrame || playbackSnapshot.isLoading) {
+                         if (awaitingFirstFrame || playbackSnapshot.isLoading) {
                             Column(
                                 modifier = Modifier.size(playIconSizeLarge + 20.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -328,17 +320,7 @@ internal fun CinemaosPlayerControls(
                                 tint = foreground,
                             )
                         }
-                        if (!isLive) {
-                            CinemaosCenterButton(
-                                description = stringResource(Res.string.compose_player_seek_forward_10),
-                                onClick = { onInteraction(); onSeekForward() },
-                                buttonSize = seekIconSize + 20.dp,
-                                icon = Icons.Rounded.Forward10,
-                                iconSize = seekIconSize,
-                                tint = foreground,
-                            )
-                        }
-                    }
+                     }
                 }
 
                 // Bottom: timeline, then volume and next on the left, episodes in the center,
@@ -404,6 +386,13 @@ internal fun CinemaosPlayerControls(
                                         } else {
                                             Icons.Rounded.VolumeUp
                                         },
+                                        tint = foreground,
+                                    )
+                                    PlayerAction(
+                                        description = "Picture-in-picture",
+                                        onClick = { onInteraction(); enterPictureInPicture() },
+                                        icon = Icons.Rounded.PictureInPictureAlt,
+                                        iconSize = metrics.headerIconSize,
                                         tint = foreground,
                                     )
                                 }
