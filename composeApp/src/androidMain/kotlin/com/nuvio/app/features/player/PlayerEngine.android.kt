@@ -2293,7 +2293,9 @@ private class NuvioLibmpvView(
                     mpv.setPropertyString("video-aspect-override", "no")
                 }
                 PlayerResizeMode.Zoom -> {
-                    mpv.setPropertyDouble("panscan", 0.5)
+                    // Match ExoPlayer RESIZE_MODE_ZOOM: scale the video to fill
+                    // the viewport while preserving its aspect ratio.
+                    mpv.setPropertyDouble("panscan", 1.0)
                     mpv.setPropertyString("video-aspect-override", "no")
                 }
             }
