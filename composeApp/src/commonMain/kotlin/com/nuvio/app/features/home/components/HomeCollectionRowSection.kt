@@ -100,8 +100,8 @@ private fun CollectionFolderCard(
     // Home collection tiles stay compact regardless of the saved poster shape.
     // This keeps country collections aligned with the compact provider shelf.
     val posterCardStyle = rememberPosterCardStyleUiState()
-    val cardWidth: Dp = 148.dp
-    val aspectRatio = 1.12f
+    val cardWidth: Dp = 88.dp
+    val aspectRatio = 1f
     val countryFlag = collectionFolderCountryFlag(folder)
 
     Column(
@@ -131,7 +131,7 @@ private fun CollectionFolderCard(
             ) {
                 Text(
                     text = countryFlag,
-                    fontSize = 54.sp,
+                    fontSize = 36.sp,
                     textAlign = TextAlign.Center,
                 )
 
@@ -145,15 +145,6 @@ private fun CollectionFolderCard(
             }
         }
 
-        if (!folder.hideTitle) {
-            Text(
-                text = folder.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }
 
