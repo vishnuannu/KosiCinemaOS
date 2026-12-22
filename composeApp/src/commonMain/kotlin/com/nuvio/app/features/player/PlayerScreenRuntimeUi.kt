@@ -480,7 +480,15 @@ sourceStartupStatusMessage(initialLoadingMessage)
                 showSubtitleModal = true
             },
             audioLanguage = audioTracks.firstOrNull { it.index == selectedAudioIndex }?.let { it.language ?: it.label },
-            subtitleLanguage = subtitleTracks.firstOrNull { it.index == selectedSubtitleIndex }?.let { it.language ?: it.label },
+            subtitleLanguage = if (useCustomSubtitles) {
+                selectedAddonSubtitle?.language
+                    ?.takeIf { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) }
+                    ?: selectedAddonSubtitle?.title
+                    ?: selectedAddonSubtitle?.label
+            } else {
+                subtitleTracks.firstOrNull { it.index == selectedSubtitleIndex }
+                    ?.let { it.language ?: it.label }
+            },
             onAudioClick = {
                 refreshTracks()
                 showAudioModal = true
