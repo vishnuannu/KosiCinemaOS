@@ -954,6 +954,9 @@ fun HomeScreen(
     val collectionsMap = remember(visibleCollections) {
         visibleCollections.associateBy { "collection_${it.id}" }
     }
+    val homeCollectionShelf = remember(keyedCollections = visibleCollections) {
+        visibleCollections
+    }
     val sectionsMap = remember(homeUiState.sections) {
         homeUiState.sections.associateBy(HomeCatalogSection::key)
     }
@@ -1254,14 +1257,18 @@ fun HomeScreen(
                         if (settingsItem.isCollection) {
                             val collection = collectionsMap[settingsItem.key]
                             if (collection != null) {
-                                item(key = keyedSettingsItem.lazyKey, contentType = "collection") {
-                                    HomeCollectionRowSection(
-                                        collection = collection,
-                                        modifier = Modifier.padding(bottom = 12.dp),
-                                        sectionPadding = homeSectionPadding,
-                                        animateGifs = animateCollectionGifs,
-                                        onFolderClick = onFolderClick,
-                                    )
+                                if (keyedSettingsItem.lazyKey == keyedEnabledHomeItems.firstOrNull { first ->
+                                        first.value.isCollection && collectionsMap[first.value.key] != null
+                                    }?.lazyKey) {
+                                    item(key = "home_all_collection_folders", contentType = "collection") {
+                                        HomeCollectionRowSection(
+                                            collections = homeCollectionShelf,
+                                            modifier = Modifier.padding(bottom = 12.dp),
+                                            sectionPadding = homeSectionPadding,
+                                            animateGifs = animateCollectionGifs,
+                                            onFolderClick = onFolderClick,
+                                        )
+                                    }
                                 }
                             }
                         } else {
