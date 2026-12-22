@@ -71,6 +71,8 @@ internal object PlayerPictureInPictureManager {
         togglePlaybackCallback = callback
     }
 
+    fun enterManually(activity: Activity): Boolean = enterIfEligible(activity)
+
     fun onUserLeaveHint(activity: Activity): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             return false
