@@ -487,6 +487,63 @@ internal fun CinemaosPlayerControls(
     }
 }
 
+private fun formatElapsedPlaybackTime(positionMs: Long): String {
+    val totalSeconds = positionMs.coerceAtLeast(0L) / 1_000L
+    val hours = totalSeconds / 3_600L
+    val minutes = (totalSeconds % 3_600L) / 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) "%d:%02d:%02d".format(hours, minutes, seconds)
+    else "%d:%02d".format(minutes, seconds)
+}
+
+@Composable
+private fun TrackLanguageAction(
+    description: String,
+    language: String?,
+    onClick: () -> Unit,
+    tint: Color,
+    painter: Painter,
+) {
+    val flag = trackLanguageFlag(language)
+    Box(contentAlignment = Alignment.Center) {
+        PlayerAction(description = description, onClick = onClick, painter = painter, tint = tint)
+        if (flag != null) {
+            Text(
+                text = flag,
+                fontSize = 18.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 1.dp, top = 1.dp),
+            )
+        }
+    }
+}
+
+private fun trackLanguageFlag(language: String?): String? {
+    val raw = language?.trim()?.lowercase()?.replace('_', '-') ?: return null
+    val code = when {
+        raw.contains("hindi") -> "hi"
+        raw.contains("english") -> "en"
+        raw.contains("spanish") -> "es"
+        raw.contains("french") -> "fr"
+        raw.contains("german") -> "de"
+        raw.contains("japanese") -> "ja"
+        raw.contains("korean") -> "ko"
+        raw.contains("chinese") -> "zh"
+        else -> raw.takeWhile { it in 'a'..'z' }
+    }
+    return when (code) {
+        "hi", "hin", "mr", "ta", "te", "bn", "gu", "pa", "ur" -> "🇮🇳"
+        "en", "eng" -> "🇬🇧"
+        "es", "spa" -> "🇪🇸"
+        "fr", "fra", "fre" -> "🇫🇷"
+        "de", "deu", "ger" -> "🇩🇪"
+        "ja", "jpn" -> "🇯🇵"
+        "ko", "kor" -> "🇰🇷"
+        "zh", "zho", "chi" -> "🇨🇳"
+        else -> null
+    }
+}
+
 @Composable
 private fun CinemaosCenterButton(
     description: String,
