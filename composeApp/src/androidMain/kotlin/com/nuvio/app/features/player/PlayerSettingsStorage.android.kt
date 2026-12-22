@@ -86,6 +86,7 @@ actual object PlayerSettingsStorage {
     private const val backBufferDurationMsKey = "back_buffer_duration_ms"
     private const val targetBufferSizeMbKey = "target_buffer_size_mb"
     private const val streamAutoPlayModeKey = "stream_auto_play_mode"
+    private const val streamQualityPriorityKey = "stream_quality_priority"
     private const val streamAutoPlaySourceKey = "stream_auto_play_source"
     private const val streamAutoPlaySelectedAddonsKey = "stream_auto_play_selected_addons"
     private const val streamAutoPlaySelectedPluginsKey = "stream_auto_play_selected_plugins"
@@ -1216,6 +1217,16 @@ actual object PlayerSettingsStorage {
         preferences
             ?.edit()
             ?.putInt(ProfileScopedKey.of(streamAutoPlayTimeoutSecondsKey), seconds)
+            ?.apply()
+    }
+
+    actual fun loadStreamQualityPriority(): String? =
+        preferences?.getString(ProfileScopedKey.of(streamQualityPriorityKey), null)
+
+    actual fun saveStreamQualityPriority(priority: String) {
+        preferences
+            ?.edit()
+            ?.putString(ProfileScopedKey.of(streamQualityPriorityKey), priority)
             ?.apply()
     }
 
