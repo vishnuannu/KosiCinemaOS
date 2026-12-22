@@ -37,17 +37,18 @@ import com.nuvio.app.features.home.PosterShape
 
 @Composable
 fun HomeCollectionRowSection(
-    collection: Collection,
+    collections: List<Collection>,
     modifier: Modifier = Modifier,
     sectionPadding: Dp? = null,
     animateGifs: Boolean = true,
     onFolderClick: ((collectionId: String, folderId: String) -> Unit)? = null,
 ) {
-    if (collection.folders.isEmpty()) return
+    val visibleCollections = collections.filter { it.folders.isNotEmpty() }
+    if (visibleCollections.isEmpty()) return
 
     if (sectionPadding != null) {
         HomeCollectionRowSectionContent(
-            collection = collection,
+            collections = visibleCollections,
             modifier = modifier.fillMaxWidth(),
             sectionPadding = sectionPadding,
             animateGifs = animateGifs,
@@ -56,7 +57,7 @@ fun HomeCollectionRowSection(
     } else {
         BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
             HomeCollectionRowSectionContent(
-                collection = collection,
+                collections = visibleCollections,
                 modifier = Modifier.fillMaxWidth(),
                 sectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value),
                 animateGifs = animateGifs,
@@ -68,27 +69,34 @@ fun HomeCollectionRowSection(
 
 @Composable
 private fun HomeCollectionRowSectionContent(
-    collection: Collection,
+    collections: List<Collection>,
     modifier: Modifier,
     sectionPadding: Dp,
     animateGifs: Boolean,
     onFolderClick: ((collectionId: String, folderId: String) -> Unit)?,
 ) {
     NuvioShelfSection(
-        title = collection.title,
-        entries = collection.folders,
+        title = "Collections",
+        entries = collections.flatMap { collection ->
+            collection.folders.map { folder -> CollectionFolderEntry(collection, folder) }
+        },
         modifier = modifier,
         headerHorizontalPadding = sectionPadding,
         rowContentPadding = PaddingValues(horizontal = sectionPadding),
-        key = { folder -> "collection_${collection.id}_folder_${folder.id}" },
-    ) { folder ->
+        key = { entry -> "collection_${entry.collection.id}_folder_${entry.folder.id}" },
+    ) { entry ->
         CollectionFolderCard(
-            folder = folder,
+            folder = entry.folder,
             animateGifs = animateGifs,
-            onClick = onFolderClick?.let { { it(collection.id, folder.id) } },
+            onClick = onFolderClick?.let { { it(entry.collection.id, entry.folder.id) } },
         )
     }
 }
+
+private data class CollectionFolderEntry(
+    val collection: Collection,
+    val folder: CollectionFolder,
+)
 
 @Composable
 private fun CollectionFolderCard(
