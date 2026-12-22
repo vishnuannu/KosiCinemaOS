@@ -39,6 +39,9 @@ expect fun ManagePlayerPictureInPicture(
 )
 
 @Composable
+expect fun rememberEnterPlayerPictureInPicture(): () -> Unit
+
+@Composable
 expect fun rememberIsInPictureInPicture(): Boolean
 
 /**
