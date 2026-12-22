@@ -73,6 +73,9 @@ actual fun EnterImmersivePlayerMode(keepScreenAwake: Boolean) {
 }
 
 @Composable
+actual fun rememberEnterPlayerPictureInPicture(): () -> Unit = remember { {} }
+
+@Composable
 actual fun ManagePlayerPictureInPicture(
     isPlaying: Boolean,
     videoSize: IntSize,
