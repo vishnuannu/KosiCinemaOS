@@ -11,3 +11,8 @@ enum class StreamAutoPlaySource {
     INSTALLED_ADDONS_ONLY,
     ENABLED_PLUGINS_ONLY,
 }
+
+enum class StreamQualityPriority(val label: String) {
+    LOW_TO_HIGH("Lower quality → Higher quality"),
+    HIGH_TO_LOW("Higher quality → Lower quality"),
+}
