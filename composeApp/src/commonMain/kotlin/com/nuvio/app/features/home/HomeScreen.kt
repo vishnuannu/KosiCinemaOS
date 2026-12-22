@@ -954,7 +954,7 @@ fun HomeScreen(
     val collectionsMap = remember(visibleCollections) {
         visibleCollections.associateBy { "collection_${it.id}" }
     }
-    val homeCollectionShelf = remember(keyedCollections = visibleCollections) {
+    val homeCollectionShelf = remember(visibleCollections) {
         visibleCollections
     }
     val sectionsMap = remember(homeUiState.sections) {
