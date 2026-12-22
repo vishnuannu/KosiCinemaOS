@@ -5,6 +5,7 @@ import com.nuvio.app.features.player.skip.AutoSkipSegmentType
 import com.nuvio.app.features.player.skip.NextEpisodeThresholdMode
 import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySource
+import com.nuvio.app.features.streams.StreamQualityPriority
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -90,6 +91,7 @@ data class PlayerSettingsUiState(
     val vodCacheSizeMode: VodCacheSizeMode = VodCacheSizeMode.AUTO,
     val vodCacheSizeMb: Int = VodCacheSizing.DEFAULT_SIZE_MB,
     val streamAutoPlayMode: StreamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM,
+    val streamQualityPriority: StreamQualityPriority = StreamQualityPriority.HIGH_TO_LOW,
     val streamAutoPlaySource: StreamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES,
     val streamAutoPlaySelectedAddons: Set<String> = emptySet(),
     val streamAutoPlaySelectedPlugins: Set<String> = emptySet(),
@@ -210,6 +212,7 @@ object PlayerSettingsRepository {
     private var vodCacheSizeMode = VodCacheSizeMode.AUTO
     private var vodCacheSizeMb = VodCacheSizing.DEFAULT_SIZE_MB
     private var streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM
+    private var streamQualityPriority = StreamQualityPriority.HIGH_TO_LOW
     private var streamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES
     private var streamAutoPlaySelectedAddons: Set<String> = emptySet()
     private var streamAutoPlaySelectedPlugins: Set<String> = emptySet()
@@ -317,6 +320,7 @@ object PlayerSettingsRepository {
         vodCacheSizeMb = VodCacheSizing.DEFAULT_SIZE_MB
         applyExoPlayerNativeMemory(false)
         streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM
+        streamQualityPriority = StreamQualityPriority.HIGH_TO_LOW
         streamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES
         streamAutoPlaySelectedAddons = emptySet()
         streamAutoPlaySelectedPlugins = emptySet()
@@ -471,6 +475,9 @@ object PlayerSettingsRepository {
         streamAutoPlayMode = PlayerSettingsStorage.loadStreamAutoPlayMode()
             ?.let { runCatching { StreamAutoPlayMode.valueOf(it) }.getOrNull() }
             ?: StreamAutoPlayMode.FIRST_STREAM
+        streamQualityPriority = PlayerSettingsStorage.loadStreamQualityPriority()
+            ?.let { runCatching { StreamQualityPriority.valueOf(it) }.getOrNull() }
+            ?: StreamQualityPriority.HIGH_TO_LOW
         streamAutoPlaySource = PlayerSettingsStorage.loadStreamAutoPlaySource()
             ?.let { runCatching { StreamAutoPlaySource.valueOf(it) }.getOrNull() }
             ?: StreamAutoPlaySource.ALL_SOURCES
@@ -1076,6 +1083,14 @@ object PlayerSettingsRepository {
         PlayerSettingsStorage.saveStreamAutoPlayMode(mode.name)
     }
 
+    fun setStreamQualityPriority(priority: StreamQualityPriority) {
+        ensureLoaded()
+        if (streamQualityPriority == priority) return
+        streamQualityPriority = priority
+        publish()
+        PlayerSettingsStorage.saveStreamQualityPriority(priority.name)
+    }
+
     fun setStreamAutoPlaySource(source: StreamAutoPlaySource) {
         ensureLoaded()
         val normalizedSource = normalizeStreamAutoPlaySource(source)
@@ -1505,6 +1520,7 @@ object PlayerSettingsRepository {
             vodCacheSizeMode = vodCacheSizeMode,
             vodCacheSizeMb = vodCacheSizeMb,
             streamAutoPlayMode = streamAutoPlayMode,
+            streamQualityPriority = streamQualityPriority,
             streamAutoPlaySource = streamAutoPlaySource,
             streamAutoPlaySelectedAddons = streamAutoPlaySelectedAddons,
             streamAutoPlaySelectedPlugins = streamAutoPlaySelectedPlugins,
