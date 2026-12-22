@@ -44,6 +44,7 @@ import com.nuvio.app.features.streams.SourceLanguage
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.heightIn
 import com.nuvio.app.features.streams.StreamAutoPlaySource
+import com.nuvio.app.features.streams.StreamQualityPriority
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -58,6 +59,7 @@ internal fun PlaybackStreamSettings(
     var showSourceLanguageDialog by remember { mutableStateOf(false) }
     val sourceLanguage by CinemaSettingsRepository.preferredAudioLanguage.collectAsStateWithLifecycle()
     var showAutoPlayModeDialog by remember { mutableStateOf(false) }
+    var showQualityPriorityDialog by remember { mutableStateOf(false) }
     var showAutoPlaySourceDialog by remember { mutableStateOf(false) }
     var showAutoPlayAddonSelectionDialog by remember { mutableStateOf(false) }
     var showAutoPlayPluginSelectionDialog by remember { mutableStateOf(false) }
@@ -114,6 +116,13 @@ internal fun PlaybackStreamSettings(
                     description = stringResource(settings.streamAutoPlayMode.labelRes),
                     isTablet = isTablet,
                     onClick = { showAutoPlayModeDialog = true },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = "Quality priority",
+                    description = settings.streamQualityPriority.label,
+                    isTablet = isTablet,
+                    onClick = { showQualityPriorityDialog = true },
                 )
                 if (settings.streamAutoPlayMode == StreamAutoPlayMode.REGEX_MATCH) {
                     SettingsGroupDivider(isTablet = isTablet)
@@ -313,6 +322,29 @@ internal fun PlaybackStreamSettings(
             },
             onDismiss = { showAutoPlayModeDialog = false },
         )
+    }
+
+    if (showQualityPriorityDialog) {
+        DialogSurface(
+            onDismissRequest = { showQualityPriorityDialog = false },
+            title = "Quality priority",
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                StreamQualityPriority.entries.forEach { priority ->
+                    DialogOption(
+                        text = priority.label,
+                        selected = priority == settings.streamQualityPriority,
+                        onClick = {
+                            PlayerSettingsRepository.setStreamQualityPriority(priority)
+                            showQualityPriorityDialog = false
+                        },
+                    )
+                }
+            }
+        }
     }
 
     if (showAutoPlaySourceDialog) {
