@@ -89,6 +89,14 @@ actual fun HidePlayerSystemBars() {
 actual fun EnterImmersivePlayerMode(keepScreenAwake: Boolean) = Unit
 
 @Composable
+actual fun rememberEnterPlayerPictureInPicture(): () -> Unit {
+    val activity = LocalContext.current.findActivity()
+    return remember(activity) {
+        { activity?.let(PlayerPictureInPictureManager::enterManually) }
+    }
+}
+
+@Composable
 actual fun ManagePlayerPictureInPicture(
     isPlaying: Boolean,
     videoSize: IntSize,
