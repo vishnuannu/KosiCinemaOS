@@ -479,6 +479,8 @@ sourceStartupStatusMessage(initialLoadingMessage)
                 refreshTracks()
                 showSubtitleModal = true
             },
+            audioLanguage = audioTracks.firstOrNull { it.index == selectedAudioIndex }?.let { it.language ?: it.label },
+            subtitleLanguage = subtitleTracks.firstOrNull { it.index == selectedSubtitleIndex }?.let { it.language ?: it.label },
             onAudioClick = {
                 refreshTracks()
                 showAudioModal = true
