@@ -98,8 +98,9 @@ private fun CollectionFolderCard(
     onClick: (() -> Unit)? = null,
 ) {
     val posterCardStyle = rememberPosterCardStyleUiState()
-    val isLandscapeMode = posterCardStyle.catalogLandscapeModeEnabled
-    val shape = if (isLandscapeMode) PosterShape.Landscape else folder.posterShape
+    // Folder tile shape is an explicit per-folder setting. Do not let the global
+    // catalog landscape preference override it; otherwise Poster folders render wide.
+    val shape = folder.posterShape
     val cardWidth: Dp
     val aspectRatio: Float
 
