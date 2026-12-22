@@ -364,6 +364,12 @@ internal fun CinemaosPlayerControls(
                                 horizontalArrangement = Arrangement.Start,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                PlayerAction(
+                                    description = "Picture-in-picture",
+                                    onClick = { onInteraction(); enterPictureInPicture() },
+                                    icon = Icons.Rounded.PictureInPictureAlt,
+                                    tint = foreground,
+                                )
                                 if (gestureController != null) {
                                     PlayerAction(
                                         description = stringResource(Res.string.compose_player_muted),
@@ -388,13 +394,6 @@ internal fun CinemaosPlayerControls(
                                         tint = foreground,
                                     )
                                 }
-                                PlayerAction(
-                                    description = "Picture-in-picture",
-                                    onClick = { onInteraction(); enterPictureInPicture() },
-                                    icon = Icons.Rounded.PictureInPictureAlt,
-                                    iconSize = metrics.headerIconSize,
-                                    tint = foreground,
-                                )
                                 if (onNextEpisodeClick != null && !isLive) {
                                     PlayerAction(
                                         description = stringResource(Res.string.player_next_episode),
