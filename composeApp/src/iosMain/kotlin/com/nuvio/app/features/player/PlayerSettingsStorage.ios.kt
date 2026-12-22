@@ -84,6 +84,7 @@ actual object PlayerSettingsStorage {
     private const val backBufferDurationMsKey = "back_buffer_duration_ms"
     private const val targetBufferSizeMbKey = "target_buffer_size_mb"
     private const val streamAutoPlayModeKey = "stream_auto_play_mode"
+    private const val streamQualityPriorityKey = "stream_quality_priority"
     private const val streamAutoPlaySourceKey = "stream_auto_play_source"
     private const val streamAutoPlaySelectedAddonsKey = "stream_auto_play_selected_addons"
     private const val streamAutoPlaySelectedPluginsKey = "stream_auto_play_selected_plugins"
@@ -992,6 +993,13 @@ actual object PlayerSettingsStorage {
 
     actual fun saveStreamAutoPlayTimeoutSeconds(seconds: Int) {
         NSUserDefaults.standardUserDefaults.setInteger(seconds.toLong(), forKey = ProfileScopedKey.of(streamAutoPlayTimeoutSecondsKey))
+    }
+
+    actual fun loadStreamQualityPriority(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(streamQualityPriorityKey))
+
+    actual fun saveStreamQualityPriority(priority: String) {
+        NSUserDefaults.standardUserDefaults.setObject(priority, forKey = ProfileScopedKey.of(streamQualityPriorityKey))
     }
 
     actual fun loadSkipIntroEnabled(): Boolean? {
