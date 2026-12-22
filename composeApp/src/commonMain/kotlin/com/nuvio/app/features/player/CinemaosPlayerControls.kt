@@ -27,8 +27,6 @@ import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Forward10
-import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -297,8 +295,9 @@ internal fun CinemaosPlayerControls(
                         horizontalArrangement = Arrangement.spacedBy(metrics.centerGap),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // Live streams cannot seek: only play and pause stay in the center.
-                         if (awaitingFirstFrame || playbackSnapshot.isLoading) {
+                        // Keep the center focused on play/pause; seeking remains available
+                        // through the timeline and supported gestures.
+                        if (awaitingFirstFrame || playbackSnapshot.isLoading) {
                             Column(
                                 modifier = Modifier.size(playIconSizeLarge + 20.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -320,7 +319,7 @@ internal fun CinemaosPlayerControls(
                                 tint = foreground,
                             )
                         }
-                     }
+                    }
                 }
 
                 // Bottom: timeline, then volume and next on the left, episodes in the center,
@@ -388,14 +387,14 @@ internal fun CinemaosPlayerControls(
                                         },
                                         tint = foreground,
                                     )
-                                    PlayerAction(
-                                        description = "Picture-in-picture",
-                                        onClick = { onInteraction(); enterPictureInPicture() },
-                                        icon = Icons.Rounded.PictureInPictureAlt,
-                                        iconSize = metrics.headerIconSize,
-                                        tint = foreground,
-                                    )
                                 }
+                                PlayerAction(
+                                    description = "Picture-in-picture",
+                                    onClick = { onInteraction(); enterPictureInPicture() },
+                                    icon = Icons.Rounded.PictureInPictureAlt,
+                                    iconSize = metrics.headerIconSize,
+                                    tint = foreground,
+                                )
                                 if (onNextEpisodeClick != null && !isLive) {
                                     PlayerAction(
                                         description = stringResource(Res.string.player_next_episode),
