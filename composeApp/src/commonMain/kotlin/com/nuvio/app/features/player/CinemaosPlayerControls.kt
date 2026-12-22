@@ -24,7 +24,8 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.VolumeOff
@@ -119,7 +120,6 @@ internal fun CinemaosPlayerControls(
     val tokens = MaterialTheme.nuvio
     val typeScale = MaterialTheme.nuvioTypeScale
     val foreground = tokens.colors.playerControlsForeground
-    val enterPictureInPicture = rememberEnterPlayerPictureInPicture()
     var volumeLevel by remember { mutableStateOf<PlayerAudioLevel?>(gestureController?.currentVolume()) }
     var lastVolume by remember { mutableStateOf(0.5f) }
 
@@ -284,44 +284,6 @@ internal fun CinemaosPlayerControls(
             }
 
             if (showPlaybackControls) {
-                // Center: seek back, a larger play and pause, seek forward.
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    val seekIconSize = metrics.playIconSize
-                    val playIconSizeLarge = metrics.playIconSize + 20.dp
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(bottom = metrics.centerLift),
-                        horizontalArrangement = Arrangement.spacedBy(metrics.centerGap),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // Keep the center focused on play/pause; seeking remains available
-                        // through the timeline and supported gestures.
-                        if (awaitingFirstFrame || playbackSnapshot.isLoading) {
-                            Column(
-                                modifier = Modifier.size(playIconSizeLarge + 20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Spacer(modifier = Modifier.size(playIconSizeLarge))
-                            }
-                        } else {
-                            CinemaosCenterButton(
-                                description = stringResource(
-                                    if (playbackSnapshot.isPlaying) Res.string.compose_action_pause else Res.string.detail_btn_play,
-                                ),
-                                onClick = { onInteraction(); onTogglePlayback() },
-                                buttonSize = playIconSizeLarge + 20.dp,
-                                painter = appIconPainter(
-                                    if (playbackSnapshot.isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
-                                ),
-                                iconSize = playIconSizeLarge,
-                                tint = foreground,
-                            )
-                        }
-                    }
-                }
-
                 // Bottom: timeline, then volume and next on the left, episodes in the center,
                 // sources, audio, subtitles, fit and settings on the right.
                 Column(
@@ -365,9 +327,11 @@ internal fun CinemaosPlayerControls(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 PlayerAction(
-                                    description = "Picture-in-picture",
-                                    onClick = { onInteraction(); enterPictureInPicture() },
-                                    icon = Icons.Rounded.PictureInPictureAlt,
+                                    description = stringResource(
+                                        if (playbackSnapshot.isPlaying) Res.string.compose_action_pause else Res.string.detail_btn_play,
+                                    ),
+                                    onClick = { onInteraction(); onTogglePlayback() },
+                                    icon = if (playbackSnapshot.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                     tint = foreground,
                                 )
                                 if (gestureController != null) {
