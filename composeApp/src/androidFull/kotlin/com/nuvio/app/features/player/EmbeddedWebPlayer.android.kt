@@ -45,6 +45,7 @@ internal actual fun EmbeddedWebPlayer(
     var pageTitle by remember { mutableStateOf(providerName) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var fullscreenView by remember { mutableStateOf<View?>(null) }
+    var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     val webView = remember {
         WebView(context).apply {
             settings.javaScriptEnabled = true
@@ -88,10 +89,12 @@ internal actual fun EmbeddedWebPlayer(
 
                 override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
                     fullscreenView = view
+                    fullscreenCallback = callback
                 }
 
                 override fun onHideCustomView() {
                     fullscreenView = null
+                    fullscreenCallback = null
                 }
             }
         }
@@ -104,7 +107,9 @@ internal actual fun EmbeddedWebPlayer(
 
     BackHandler(enabled = true) {
         if (fullscreenView != null) {
-            webView.webChromeClient?.onHideCustomView()
+            fullscreenCallback?.onCustomViewHidden()
+            fullscreenView = null
+            fullscreenCallback = null
         } else if (webView.canGoBack()) {
             webView.goBack()
         } else {
