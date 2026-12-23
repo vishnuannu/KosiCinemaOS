@@ -1,0 +1,34 @@
+{
+  "name": "KosiCinemaOS Embedded Players",
+  "version": "1.0.0",
+  "description": "Optional embedded player plugins for Strigil and VidAPI. Requires the app's embedded WebView player support.",
+  "author": "KosiCinemaOS",
+  "scrapers": [
+    {
+      "id": "kosicinema-strigil",
+      "name": "Strigil Embedded Player",
+      "description": "Strigil iframe player for TMDB movies and episodes",
+      "version": "1.0.0",
+      "filename": "strigil.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "kosicinema-vidapi",
+      "name": "VidAPI Embedded Player",
+      "description": "VidAPI iframe player for TMDB movies and episodes",
+      "version": "1.0.0",
+      "filename": "vidapi.js",
+      "supportedTypes": [
+        "movie",
+        "tv",
+        "series"
+      ],
+      "enabled": true
+    }
+  ]
+}
