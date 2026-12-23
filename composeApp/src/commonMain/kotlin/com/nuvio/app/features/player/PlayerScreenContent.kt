@@ -50,6 +50,17 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun PlayerScreenContent(args: PlayerScreenArgs) {
+    // Embedded provider streams use a dedicated WebView surface. Native Media3 playback
+    // remains unchanged for every existing direct/HLS/DASH source.
+    if (args.streamType.equals("webview", ignoreCase = true)) {
+        EmbeddedWebPlayer(
+            url = args.sourceUrl,
+            providerName = args.providerName,
+            onBack = args.onBack,
+            modifier = args.modifier.fillMaxSize(),
+        )
+        return
+    }
     val playerSettingsUiState by remember {
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState
